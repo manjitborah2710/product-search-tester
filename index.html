@@ -75,7 +75,6 @@
   .field select, .field input {
     padding: 6px 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--panel-2); min-width: 0;
   }
-  #apiBase { width: 220px; font-family: var(--mono); font-size: 12px; }
   .spacer { flex: 1; }
   .btn {
     padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--panel-2);
@@ -252,7 +251,6 @@
   .kv { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; font-size: 12px; margin-top: 6px; }
   .kv dt { color: var(--muted); } .kv dd { margin: 0; font-family: var(--mono); word-break: break-all; }
   .legend { font-size: 11px; color: var(--muted); margin-top: 4px; display: flex; gap: 4px; flex-wrap: wrap; align-items: center; }
-  @media (max-width: 600px) { #apiBase { width: 160px; } }
 </style>
 </head>
 <body>
@@ -269,10 +267,7 @@
       <option value="DIN101">DIN101 (Dine-in)</option>
     </select>
   </label>
-  <label class="field"><span>API base</span>
-    <input id="apiBase" type="text" spellcheck="false">
-  </label>
-  <button class="btn" id="reloadOutlets" title="Reload outlets from the API base">Reload outlets</button>
+  <button class="btn" id="reloadOutlets" title="Reload outlets">Reload outlets</button>
 </header>
 <div class="brands-box">
   <details id="brandsDetails">
@@ -339,7 +334,7 @@
 
   var $ = function (id) { return document.getElementById(id); };
   var els = {
-    outletSel: $('outletSel'), serviceSel: $('serviceSel'), apiBase: $('apiBase'),
+    outletSel: $('outletSel'), serviceSel: $('serviceSel'),
     brandsList: $('brandsList'), brandsSummary: $('brandsSummary'),
     q: $('q'), back: $('backBtn'), corrected: $('corrected'), status: $('statusLine'), body: $('body'),
     quick: $('quick'), lastCall: $('lastCall'), lastBadges: $('lastBadges'),
@@ -411,10 +406,8 @@
     if (CFG.flagKey) h['X-Flag-Key'] = CFG.flagKey;
     return h;
   }
-  function apiBase() {
-    var v = (els.apiBase.value || '').trim().replace(/\/+$/, '');
-    return v || defaultBase();
-  }
+  // The API base is never shown on the page: requests, errors and flags carry only the path.
+  function apiBase() { return defaultBase(); }
   // Used for both /api/suggest and /api/search: debug=1 is always sent.
   function commonParams(extra) {
     var map = {};
@@ -437,7 +430,7 @@
     var qs = params ? '?' + new URLSearchParams(params).toString() : '';
     var url = apiBase() + path + qs;
     var t0 = performance.now();
-    var result = { url: url, status: 0, latency: 0, data: null, error: null, text: '' };
+    var result = { url: url, path: path + qs, status: 0, latency: 0, data: null, error: null, text: '' };
     return fetch(url, { headers: { Accept: 'application/json' } }).then(function (res) {
       result.status = res.status;
       return res.text().then(function (text) {
@@ -462,7 +455,7 @@
         return result;
       });
     }).catch(function (e) {
-      result.error = 'Network error: ' + (e && e.message ? e.message : e) + ' (is the server running at ' + apiBase() + '?)';
+      result.error = 'Network error: ' + (e && e.message ? e.message : e) + ' (is the API reachable?)';
       return result;
     }).then(function (r) {
       r.latency = Math.round(performance.now() - t0);
@@ -559,7 +552,7 @@
     callApi(apiPath('/suggest'), commonParams({ q: q })).then(function (r) {
       if (seq !== state.suggestSeq) return;          // stale response, drop it
       if (state.view !== 'search') return;           // user moved on to a results view
-      state.lastUrl = r.url; state.lastContext = null;
+      state.lastUrl = r.path; state.lastContext = null;
       showInspector(r);
       setStatus('suggest · ' + r.latency + ' ms' + (r.data && r.data.meta && r.data.meta.request_id ? ' · ' + r.data.meta.request_id : ''));
       var d = isObj(r.data) ? r.data : {};
@@ -699,7 +692,7 @@
     els.body.innerHTML = '<div class="empty">Loading…</div>';
     callApi(apiPath('/search'), commonParams({ q: q, context: context })).then(function (r) {
       if (seq !== state.searchSeq || state.view !== mode) return;
-      state.lastUrl = r.url;
+      state.lastUrl = r.path;
       showInspector(r);
       renderDebug('search', r, { q: q, context: context });
       setStatus('search · ' + r.latency + ' ms' + (r.data && r.data.meta && r.data.meta.request_id ? ' · ' + r.data.meta.request_id : ''));
@@ -786,7 +779,7 @@
     if (d != null) { try { json = JSON.stringify(d, null, 2); } catch (e) { json = String(r.text); } }
     else json = r.text || '(empty body)';
     els.lastCall.innerHTML =
-      '<div class="req-line"><span class="badge">GET</span><span class="req-url"><a href="' + esc(r.url) + '" target="_blank" rel="noopener">' + esc(r.url) + '</a></span></div>' +
+      '<div class="req-line"><span class="badge">GET</span><span class="req-url">' + esc(r.path) + '</span></div>' +
       (d && d.meta && d.meta.request_id ? '<div class="muted mono" style="margin-top:4px">request_id ' + esc(d.meta.request_id) + '</div>' : '') +
       (r.error ? '<div class="errbox" style="margin:8px 0 0">' + esc(r.error) + '</div>' : '') +
       '<details style="margin-top:8px"><summary class="muted">Response JSON (' + json.length.toLocaleString() + ' chars)</summary><pre class="json">' + esc(json) + '</pre></details>';
@@ -1090,9 +1083,6 @@
     if (state.view === 'search' && els.q.value.trim()) runSuggest(els.q.value);
     else if (state.view === 'search') renderSearchHome();
   });
-  els.apiBase.addEventListener('change', function () {
-    loadOutlets();
-  });
   $('reloadOutlets').addEventListener('click', loadOutlets);
   QUICK.forEach(function (q) {
     var b = document.createElement('button');
@@ -1106,7 +1096,6 @@
   });
 
   // ------------------------------------------------------------------ init
-  els.apiBase.value = defaultBase();
   renderSearchHome();
   var ready = loadOutlets();
   loadFlags();
