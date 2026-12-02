@@ -1,0 +1,1125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Search v2 Tester</title>
+<style>
+  :root {
+    --bg: #f4f5f7;
+    --panel: #ffffff;
+    --panel-2: #f8f9fb;
+    --text: #1c1e21;
+    --muted: #6b7280;
+    --border: #e2e5ea;
+    --accent: #e4572e;
+    --accent-soft: #fdece6;
+    --link: #2563eb;
+    --ok: #15803d;
+    --ok-soft: #e7f6ec;
+    --info: #1d4ed8;
+    --info-soft: #e8effd;
+    --warn: #a16207;
+    --warn-soft: #fdf6e3;
+    --err: #b91c1c;
+    --err-soft: #fdecec;
+    --chip: #eef0f3;
+    --hover: #f1f4f9;
+    --shadow: 0 1px 2px rgba(0,0,0,.05), 0 4px 16px rgba(0,0,0,.06);
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #111317;
+      --panel: #1a1d23;
+      --panel-2: #20242b;
+      --text: #e6e8eb;
+      --muted: #9aa3ae;
+      --border: #2d323b;
+      --accent: #ff7a50;
+      --accent-soft: #3a2219;
+      --link: #7aa7ff;
+      --ok: #4ade80;
+      --ok-soft: #15301f;
+      --info: #7aa7ff;
+      --info-soft: #182540;
+      --warn: #facc15;
+      --warn-soft: #332b10;
+      --err: #f87171;
+      --err-soft: #3a1717;
+      --chip: #2a2f38;
+      --hover: #252a33;
+      --shadow: 0 1px 2px rgba(0,0,0,.4), 0 4px 16px rgba(0,0,0,.3);
+    }
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 14px; line-height: 1.45; background: var(--bg); color: var(--text);
+  }
+  button, input, select { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  .mono { font-family: var(--mono); font-size: 12px; }
+  .muted { color: var(--muted); }
+
+  /* ---------- top bar ---------- */
+  header.top {
+    display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 16px;
+    padding: 12px 16px; background: var(--panel); border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; z-index: 20;
+  }
+  header.top h1 { font-size: 16px; margin: 0 8px 4px 0; white-space: nowrap; }
+  .field { display: flex; flex-direction: column; gap: 3px; }
+  .field > span { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .03em; }
+  .field select, .field input {
+    padding: 6px 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--panel-2); min-width: 0;
+  }
+  #apiBase { width: 220px; font-family: var(--mono); font-size: 12px; }
+  .spacer { flex: 1; }
+  .btn {
+    padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--panel-2);
+    font-size: 13px; white-space: nowrap;
+  }
+  .btn:hover { background: var(--hover); }
+
+  .brands-box { padding: 0 16px; background: var(--panel); border-bottom: 1px solid var(--border); }
+  .brands-box summary { cursor: pointer; padding: 6px 0; color: var(--muted); font-size: 12px; }
+  .brands-list { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 0 10px; }
+
+  .chip {
+    display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px; border-radius: 999px;
+    background: var(--chip); font-size: 11px; color: var(--muted); white-space: nowrap;
+  }
+  .chip.kind-dish { background: var(--accent-soft); color: var(--accent); }
+  .chip.kind-cuisine { background: var(--warn-soft); color: var(--warn); }
+  .chip.kind-brand { background: var(--ok-soft); color: var(--ok); }
+  .chip.kind-category, .chip.kind-product { background: var(--info-soft); color: var(--info); }
+  .chip.on { background: var(--ok-soft); color: var(--ok); }
+  .chip.screen { font-family: var(--mono); font-size: 10.5px; }
+  .chip.clause { font-family: var(--mono); font-size: 10px; padding: 0 6px; }
+  button.chip { border: 1px solid transparent; cursor: pointer; color: var(--text); font-size: 12px; padding: 3px 10px; }
+  button.chip:hover { border-color: var(--accent); }
+
+  /* ---------- layout ---------- */
+  main { display: grid; grid-template-columns: 400px minmax(0, 1fr); gap: 16px; padding: 16px; align-items: start; }
+  @media (max-width: 900px) { main { grid-template-columns: minmax(0, 1fr); } }
+
+  /* ---------- phone mock ---------- */
+  .phone {
+    width: 100%; max-width: 400px; height: 780px; margin: 0 auto;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 28px; box-shadow: var(--shadow);
+    display: flex; flex-direction: column; overflow: hidden; position: relative;
+  }
+  .phone-head { padding: 16px 14px 10px; border-bottom: 1px solid var(--border); }
+  .searchbar { display: flex; gap: 6px; align-items: center; }
+  .back { border: none; background: var(--chip); border-radius: 10px; padding: 8px 10px; font-size: 14px; }
+  .back[hidden] { display: none; }
+  .search-input {
+    flex: 1; min-width: 0; padding: 10px 12px; border-radius: 12px; border: 1.5px solid var(--border);
+    background: var(--panel-2); font-size: 15px; outline: none;
+  }
+  .search-input:focus { border-color: var(--accent); }
+  .corrected { margin-top: 8px; font-size: 12px; color: var(--warn); background: var(--warn-soft); border-radius: 8px; padding: 4px 8px; }
+  .corrected[hidden] { display: none; }
+  .phone-body { flex: 1; overflow-y: auto; }
+  .status-line { padding: 6px 14px; font-size: 11px; color: var(--muted); min-height: 24px; }
+  .errbox { margin: 10px 14px; padding: 8px 10px; border-radius: 8px; background: var(--err-soft); color: var(--err); font-size: 13px; word-break: break-word; }
+  .empty { padding: 28px 16px; text-align: center; color: var(--muted); }
+
+  .sugg { list-style: none; margin: 0; padding: 0; }
+  .sugg li {
+    display: flex; gap: 10px; align-items: flex-start; padding: 9px 14px; border-bottom: 1px solid var(--border); cursor: pointer;
+  }
+  .sugg li:hover, .sugg li.active { background: var(--hover); }
+  .sugg li.active { box-shadow: inset 3px 0 0 var(--accent); }
+  .sugg .ico {
+    width: 32px; height: 32px; border-radius: 8px; background: var(--chip); flex: none;
+    display: flex; align-items: center; justify-content: center; font-size: 12px; color: var(--muted); overflow: hidden;
+  }
+  .sugg .ico img { width: 100%; height: 100%; object-fit: cover; }
+  .sugg .main { flex: 1; min-width: 0; }
+  .sugg .label { font-size: 14.5px; font-weight: 400; }
+  .sugg .label b { font-weight: 700; }
+  .sugg .sub { font-size: 12px; color: var(--muted); }
+  .sugg .chips { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 3px; }
+
+  .view-title { padding: 10px 14px 4px; font-size: 15px; font-weight: 600; }
+  .view-sub { padding: 0 14px 8px; font-size: 12px; color: var(--muted); }
+  .tile {
+    margin: 8px 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--panel-2); overflow: hidden;
+  }
+  .tile-head { display: flex; gap: 8px; padding: 10px 12px; align-items: flex-start; }
+  .tile-head .main { flex: 1; min-width: 0; }
+  .tile-name { font-weight: 600; }
+  .opens { font-size: 12px; color: var(--link); }
+  .tile details summary { padding: 6px 12px; font-size: 12px; color: var(--muted); cursor: pointer; border-top: 1px solid var(--border); }
+  .flag { flex: none; border: 1px solid var(--border); background: transparent; color: var(--muted); border-radius: 6px;
+          padding: 1px 7px; font-size: 13px; line-height: 20px; cursor: pointer; margin-left: 6px; }
+  .flag:hover { color: #d33; border-color: #d33; }
+  .sugg li { position: relative; }
+  .flag-list { list-style: none; margin: 0; padding: 0; }
+  .flag-list li { border-top: 1px solid var(--border); padding: 8px 0; font-size: 13px; }
+  .flag-list li:first-child { border-top: 0; }
+  .flag-list .fhead { display: flex; gap: 8px; align-items: baseline; }
+  .flag-list .fq { font-weight: 600; }
+  .flag-list .fnote { margin-top: 3px; }
+  .flag-list .fdel { margin-left: auto; }
+  .prod { display: flex; gap: 8px; align-items: center; padding: 6px 12px; border-top: 1px solid var(--border); font-size: 13px; }
+  .prod .main { flex: 1; min-width: 0; }
+  .prod .ids { font-size: 11px; color: var(--muted); font-family: var(--mono); }
+  .pdbg { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 3px; align-items: center; }
+  .pdbg .score { font-family: var(--mono); font-size: 10.5px; color: var(--muted); margin-right: 2px; }
+  .filters { display: flex; gap: 6px; flex-wrap: wrap; padding: 0 14px 8px; }
+  .card { margin: 12px; padding: 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--panel-2); }
+  .card h3 { margin: 0 0 6px; font-size: 16px; }
+  .card .desc { font-size: 14px; color: var(--link); margin: 8px 0; }
+  .card dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; font-size: 12px; margin: 8px 0 0; }
+  .card dt { color: var(--muted); }
+  .card dd { margin: 0; font-family: var(--mono); word-break: break-all; }
+
+  .quick { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 14px; border-top: 1px solid var(--border); background: var(--panel-2); }
+  .quick > span { width: 100%; font-size: 11px; color: var(--muted); }
+
+  /* ---------- inspector ---------- */
+  .inspector { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow); min-width: 0; }
+  .panel > h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 0; padding: 10px 12px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .panel > h2 .spacer { flex: 1; }
+  .panel > h2 .ctx { text-transform: none; letter-spacing: 0; font-weight: 500; color: var(--text); font-family: var(--mono); font-size: 12px; }
+  .panel-body { padding: 10px 12px; min-width: 0; }
+  .req-line { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+  .req-url { font-family: var(--mono); font-size: 12px; word-break: break-all; flex: 1; min-width: 0; }
+  .req-url a { color: var(--link); text-decoration: none; }
+  .badge { font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 6px; background: var(--chip); white-space: nowrap; }
+  .badge.ok { background: var(--ok-soft); color: var(--ok); }
+  .badge.err { background: var(--err-soft); color: var(--err); }
+  .badge.warn { background: var(--warn-soft); color: var(--warn); }
+  pre.json {
+    margin: 8px 0 0; padding: 10px; background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px;
+    font-family: var(--mono); font-size: 12px; max-height: 420px; overflow: auto; white-space: pre;
+  }
+  details > summary { cursor: pointer; }
+  .sec-title { font-size: 12px; font-weight: 700; margin: 14px 0 4px; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+  .sec-title .hint { font-weight: 400; color: var(--muted); font-size: 11px; }
+  .note { font-size: 12px; color: var(--muted); background: var(--panel-2); border: 1px dashed var(--border); border-radius: 8px; padding: 6px 8px; margin-bottom: 8px; }
+
+  /* query card */
+  .qcard { border: 1px solid var(--border); border-radius: 10px; background: var(--panel-2); padding: 8px 10px; }
+  .qline { font-size: 15px; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+  .qline .q { font-family: var(--mono); font-weight: 600; }
+  .qline .fixed { font-family: var(--mono); font-weight: 700; color: var(--warn); background: var(--warn-soft); padding: 0 5px; border-radius: 5px; }
+  .qmeta { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+
+  /* pipeline funnel */
+  .funnel { display: flex; flex-wrap: wrap; gap: 4px; align-items: stretch; }
+  .funnel .step { padding: 5px 8px; border-radius: 8px; background: var(--panel-2); border: 1px solid var(--border); text-align: center; min-width: 70px; }
+  .funnel .step.last { border-color: var(--accent); background: var(--accent-soft); }
+  .funnel .step .n { font-family: var(--mono); font-weight: 700; font-size: 14px; }
+  .funnel .step .l { font-size: 10.5px; color: var(--muted); white-space: nowrap; }
+  .funnel .arr { align-self: center; color: var(--muted); font-size: 10.5px; text-align: center; line-height: 1.1; min-width: 22px; }
+
+  /* tables */
+  .table-wrap { overflow-x: auto; }
+  table.dbg { width: 100%; border-collapse: collapse; font-size: 12px; }
+  table.dbg th, table.dbg td { text-align: left; padding: 5px 6px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  table.dbg th { color: var(--muted); font-weight: 600; font-size: 11px; white-space: nowrap; }
+  table.dbg td.num { font-family: var(--mono); text-align: right; white-space: nowrap; }
+  table.dbg tr.srow { cursor: pointer; }
+  table.dbg tr.srow:hover { background: var(--hover); }
+  table.dbg tr.srow.sel { background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--accent); }
+  table.dbg tr.srow.hidden-in-ui td:first-child::after { content: ' *'; color: var(--warn); }
+  .tier { display: inline-block; font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 6px; white-space: nowrap; background: var(--chip); color: var(--muted); }
+  .tier.t-ok { background: var(--ok-soft); color: var(--ok); }
+  .tier.t-info { background: var(--info-soft); color: var(--info); }
+  .tier.t-warn { background: var(--warn-soft); color: var(--warn); }
+  .match { font-size: 12px; }
+  .match code { font-family: var(--mono); font-size: 11.5px; background: var(--chip); padding: 0 4px; border-radius: 4px; }
+  .variant { font-size: 10.5px; color: var(--muted); }
+  .variant.corr { color: var(--warn); }
+  td details summary, .dgroup summary { color: var(--muted); font-size: 11.5px; }
+  ul.mini { list-style: none; margin: 3px 0 0; padding: 0; font-size: 11.5px; }
+  ul.mini li { display: flex; gap: 8px; justify-content: space-between; padding: 1px 0; }
+  ul.mini li .c { font-family: var(--mono); color: var(--muted); }
+  ul.mini.clauses li .k { font-family: var(--mono); font-size: 11px; word-break: break-all; }
+
+  /* dropped */
+  .dgroup { border: 1px solid var(--border); border-radius: 8px; margin-top: 6px; background: var(--panel-2); }
+  .dgroup > summary { padding: 5px 8px; font-size: 12px; color: var(--text); }
+  .dgroup > summary b { font-weight: 700; }
+  .dgroup > summary .hint { color: var(--muted); font-size: 11px; margin-left: 6px; }
+  .dgroup table.dbg { background: var(--panel); }
+  .kv { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; font-size: 12px; margin-top: 6px; }
+  .kv dt { color: var(--muted); } .kv dd { margin: 0; font-family: var(--mono); word-break: break-all; }
+  .legend { font-size: 11px; color: var(--muted); margin-top: 4px; display: flex; gap: 4px; flex-wrap: wrap; align-items: center; }
+  @media (max-width: 600px) { #apiBase { width: 160px; } }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <h1>Search v2 Tester</h1>
+  <label class="field"><span>Outlet</span>
+    <select id="outletSel"><option>Loading…</option></select>
+  </label>
+  <label class="field"><span>Service type</span>
+    <select id="serviceSel">
+      <option value="DEL101">DEL101 (Delivery)</option>
+      <option value="TAK101">TAK101 (Takeaway)</option>
+      <option value="DIN101">DIN101 (Dine-in)</option>
+    </select>
+  </label>
+  <label class="field"><span>API base</span>
+    <input id="apiBase" type="text" spellcheck="false">
+  </label>
+  <button class="btn" id="reloadOutlets" title="Reload outlets from the API base">Reload outlets</button>
+</header>
+<div class="brands-box">
+  <details id="brandsDetails">
+    <summary id="brandsSummary">Brands at this outlet</summary>
+    <div class="brands-list" id="brandsList"></div>
+  </details>
+</div>
+
+<main>
+  <section class="phone" aria-label="App mock">
+    <div class="phone-head">
+      <div class="searchbar">
+        <button class="back" id="backBtn" hidden title="Back to search">&larr;</button>
+        <input class="search-input" id="q" type="search" placeholder="Search for dishes, cuisines, restaurants" autocomplete="off" spellcheck="false">
+      </div>
+      <div class="corrected" id="corrected" hidden></div>
+    </div>
+    <div class="status-line" id="statusLine"></div>
+    <div class="phone-body" id="body"></div>
+    <div class="quick" id="quick"><span>Quick tests (click = suggest, shift+click = full search)</span></div>
+  </section>
+
+  <section class="inspector">
+    <div class="panel" id="debugPanel">
+      <h2>How the query matched <span class="ctx" id="debugCtx"></span></h2>
+      <div class="panel-body" id="debugBody"><span class="muted">Type a query or click a quick test. Every suggest and search call is made with <span class="mono">debug=1</span> and explained here.</span></div>
+    </div>
+    <div class="panel" id="flagsPanel">
+      <h2>Flags <span class="ctx" id="flagsCount"></span><span class="spacer"></span>
+        <button class="btn" id="flagQueryBtn" title="Flag the current query as a whole, e.g. something you expected is missing">Flag this query</button></h2>
+      <div class="panel-body" id="flagsBody"><span class="muted">Use ⚑ on any suggestion, restaurant, brand or product, or "Flag this query" for something missing. Flags are saved as log events in catalog-uat-* on test ELK (log_event: search_v2_flag).</span></div>
+    </div>
+    <div class="panel">
+      <h2>Last call <span class="spacer"></span><span id="lastBadges"></span></h2>
+      <div class="panel-body" id="lastCall"><span class="muted">No calls yet.</span></div>
+    </div>
+  </section>
+</main>
+
+<script src="config.js" onerror="this.remove()"></script>
+<script>
+(function () {
+  'use strict';
+
+  // ------------------------------------------------------------------ state
+  var QUICK = ['pizza', 'piz', 'pizzaa', 'biryani', 'biriyani', 'behrouz', 'buttermilk', 'chicken tikka',
+               'veg', 'combos', 'choco lava', 'alfredo', 'paneer', 'north indian'];
+
+  var state = {
+    outlets: [],
+    outlet: null,              // current outlet object
+    brandLabels: {},           // brand_id -> label for current outlet
+    suggestions: [],
+    activeIdx: -1,
+    suggestSeq: 0,             // incremented per suggest request; only latest renders
+    searchSeq: 0,
+    view: 'search',            // search | restaurants | results | opens
+    lastQuery: '',
+    lastContext: null,
+    lastUrl: '',
+    lastBrands: [],
+    flagItems: []          // payloads behind the ⚑ buttons currently on screen
+  };
+
+  var $ = function (id) { return document.getElementById(id); };
+  var els = {
+    outletSel: $('outletSel'), serviceSel: $('serviceSel'), apiBase: $('apiBase'),
+    brandsList: $('brandsList'), brandsSummary: $('brandsSummary'),
+    q: $('q'), back: $('backBtn'), corrected: $('corrected'), status: $('statusLine'), body: $('body'),
+    quick: $('quick'), lastCall: $('lastCall'), lastBadges: $('lastBadges'),
+    debugBody: $('debugBody'), debugCtx: $('debugCtx'),
+    flagsBody: $('flagsBody'), flagsCount: $('flagsCount'), flagQueryBtn: $('flagQueryBtn')
+  };
+
+  // ------------------------------------------------------------------ utils
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function highlight(label, query) {
+    var l = String(label || ''), q = String(query || '').trim();
+    if (!q) return esc(l);
+    var i = l.toLowerCase().indexOf(q.toLowerCase());
+    if (i < 0) {
+      // fall back to bolding each query word that occurs
+      var out = esc(l);
+      q.split(/\s+/).filter(Boolean).forEach(function (w) {
+        var re = new RegExp('(' + esc(w).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'i');
+        out = out.replace(re, '<b>$1</b>');
+      });
+      return out;
+    }
+    return esc(l.slice(0, i)) + '<b>' + esc(l.slice(i, i + q.length)) + '</b>' + esc(l.slice(i + q.length));
+  }
+  function debounce(fn, ms) {
+    var t = null;
+    var d = function () { var a = arguments; clearTimeout(t); t = setTimeout(function () { fn.apply(null, a); }, ms); };
+    d.cancel = function () { clearTimeout(t); };
+    return d;
+  }
+  function brandName(id) {
+    if (id == null) return null;
+    return state.brandLabels[String(id)] || ('brand ' + id);
+  }
+  function isObj(v) { return v != null && typeof v === 'object' && !Array.isArray(v); }
+  function fmtNum(v) {
+    if (typeof v !== 'number' || !isFinite(v)) return v == null ? '' : String(v);
+    return Math.round(v) === v ? v.toLocaleString() : (Math.abs(v) >= 100 ? v.toFixed(1) : v.toFixed(2));
+  }
+  function plural(n, w) { return n + ' ' + w + (n === 1 ? '' : 's'); }
+
+  // ------------------------------------------------------------------ API
+  // Deployment config: config.js (optional) sets window.SEARCH_TESTER_CONFIG =
+  // {apiBase, mode: "lambda"|"local", flagKey}; ?api=<url>&mode=<mode> override it.
+  var CFG = window.SEARCH_TESTER_CONFIG || {};
+  var URLQ = new URLSearchParams(window.location.search);
+  function defaultBase() {
+    if (URLQ.get('api')) return URLQ.get('api').replace(/\/+$/, '');
+    if (CFG.apiBase) return String(CFG.apiBase).replace(/\/+$/, '');
+    var o = window.location.origin;
+    return (o && o !== 'null' && /^https?:/.test(o)) ? o : 'http://localhost:8090';
+  }
+  // "local": the repo's server.py (/api/* paths, plain-JSON brand map).
+  // "lambda": the deployed product-search-api Lambda (/suggest, /search, /outlets,
+  // /flags; base64url brand map; list responses wrapped in {outlets}/{flags}).
+  function apiMode() { return (URLQ.get('mode') || CFG.mode || 'local').toLowerCase(); }
+  function apiPath(p) { return apiMode() === 'lambda' ? p : '/api' + p; }
+  function b64url(text) {
+    var bytes = new TextEncoder().encode(text), bin = '';
+    bytes.forEach(function (b) { bin += String.fromCharCode(b); });
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_');
+  }
+  function flagHeaders(extra) {
+    var h = extra || {};
+    if (CFG.flagKey) h['X-Flag-Key'] = CFG.flagKey;
+    return h;
+  }
+  function apiBase() {
+    var v = (els.apiBase.value || '').trim().replace(/\/+$/, '');
+    return v || defaultBase();
+  }
+  // Used for both /api/suggest and /api/search: debug=1 is always sent.
+  function commonParams(extra) {
+    var map = {};
+    if (state.outlet) {
+      (state.outlet.brands || []).forEach(function (b) { map[String(b.brand_id)] = String(state.outlet.outlet_id); });
+    }
+    var p = {
+      brand_outlet_map: apiMode() === 'lambda' ? b64url(JSON.stringify(map)) : JSON.stringify(map),
+      service_type: els.serviceSel.value,
+      platform: 'web',
+      ver: '1.0'
+    };
+    Object.keys(extra || {}).forEach(function (k) { if (extra[k] != null && extra[k] !== '') p[k] = extra[k]; });
+    p.debug = '1';
+    return p;
+  }
+
+  // Returns {url, status, latency, data, error}. Never throws.
+  function callApi(path, params) {
+    var qs = params ? '?' + new URLSearchParams(params).toString() : '';
+    var url = apiBase() + path + qs;
+    var t0 = performance.now();
+    var result = { url: url, status: 0, latency: 0, data: null, error: null, text: '' };
+    return fetch(url, { headers: { Accept: 'application/json' } }).then(function (res) {
+      result.status = res.status;
+      return res.text().then(function (text) {
+        result.text = text;
+        if (text) {
+          try { result.data = JSON.parse(text); }
+          catch (e) { result.error = 'Response is not JSON (HTTP ' + res.status + '): ' + text.slice(0, 200); }
+        }
+        if (!res.ok && !result.error) {
+          var detail = result.data && (result.data.detail || result.data.error || result.data.message);
+          result.error = 'HTTP ' + res.status + ' ' + res.statusText + (detail ? ': ' + (typeof detail === 'string' ? detail : JSON.stringify(detail)) : '');
+        }
+        var d = result.data;
+        if (!result.error && isObj(d)) {
+          if (d.error && typeof d.error === 'string') {
+            result.error = 'API error: ' + d.error;
+          } else if (d.meta && d.meta.error) {
+            var m = d.meta.message || d.meta.error_message || d.message || (typeof d.meta.error === 'string' ? d.meta.error : JSON.stringify(d.meta));
+            result.error = 'API error (meta.code ' + (d.meta.code != null ? d.meta.code : '?') + '): ' + m;
+          }
+        }
+        return result;
+      });
+    }).catch(function (e) {
+      result.error = 'Network error: ' + (e && e.message ? e.message : e) + ' (is the server running at ' + apiBase() + '?)';
+      return result;
+    }).then(function (r) {
+      r.latency = Math.round(performance.now() - t0);
+      return r;
+    });
+  }
+
+  // ------------------------------------------------------------------ outlets
+  function loadOutlets() {
+    els.outletSel.innerHTML = '<option>Loading…</option>';
+    return callApi(apiPath('/outlets')).then(function (r) {
+      showInspector(r);
+      if (r.data && Array.isArray(r.data.outlets)) r.data = r.data.outlets;   // Lambda wraps the list
+      if (r.error || !Array.isArray(r.data)) {
+        els.outletSel.innerHTML = '<option>(failed to load)</option>';
+        state.outlets = []; setOutlet(null);
+        showError(r.error || 'Unexpected /api/outlets response (expected an array).');
+        return;
+      }
+      state.outlets = r.data;
+      els.outletSel.innerHTML = r.data.map(function (o, i) {
+        var n = (o.brands || []).length;
+        return '<option value="' + i + '">Outlet ' + esc(o.outlet_id) + ' · ' + n + ' brand' + (n === 1 ? '' : 's') + '</option>';
+      }).join('') || '<option>(no outlets)</option>';
+      setOutlet(r.data[0] || null);
+      if (state.view === 'search') renderSearchHome();
+    });
+  }
+  function setOutlet(o) {
+    state.outlet = o;
+    state.brandLabels = {};
+    if (!o) { els.brandsList.innerHTML = ''; els.brandsSummary.textContent = 'No outlet loaded'; return; }
+    (o.brands || []).forEach(function (b) { state.brandLabels[String(b.brand_id)] = b.label; });
+    els.brandsSummary.textContent = 'Brands at outlet ' + o.outlet_id + ' (' + (o.brands || []).length + ') - brand_outlet_map maps each to outlet ' + o.outlet_id;
+    els.brandsList.innerHTML = (o.brands || []).map(function (b) {
+      return '<span class="chip" title="brand_id ' + esc(b.brand_id) + '"><span class="mono">' + esc(b.brand_id) + '</span> ' + esc(b.label) + '</span>';
+    }).join('');
+  }
+
+  // ------------------------------------------------------------------ describing targets
+  function describeTarget(screen, target, brandId) {
+    var t = target || {};
+    var bid = t.brand_id != null ? t.brand_id : brandId;
+    var brand = bid != null ? brandName(bid) : null;
+    var at = brand ? ' of ' + brand : '';
+    switch (screen) {
+      case 'grouped_view':
+        return 'Opens grouped "Restaurants" view (calls /api/search)';
+      case 'menu_category':
+        return 'Opens menu' + at + ' at category ' + (t.category_id != null ? t.category_id : '?');
+      case 'menu_product':
+        return 'Opens menu' + at + ' at product ' + (t.product_id != null ? t.product_id : '?') +
+          (t.category_id != null ? ' (category ' + t.category_id + ')' : '');
+      case 'category_page':
+        return 'Opens category page' + (t.category_id != null ? ' ' + t.category_id : '') + (brand ? ' for ' + brand : '');
+      case 'dynamic_category':
+        var n = Array.isArray(t.product_ids) ? t.product_ids.length : 0;
+        return 'Opens dynamic category ' + (t.title ? '“' + t.title + '”' : '(untitled)') + at +
+          ' with ' + n + ' product' + (n === 1 ? '' : 's');
+      default:
+        if (!target) return 'Opens ' + (screen || 'unknown screen') + ' (no target)';
+        return 'Opens ' + (screen || 'unknown screen') + ' with ' + JSON.stringify(target);
+    }
+  }
+
+  // ------------------------------------------------------------------ rendering helpers
+  function setStatus(text) { els.status.textContent = text || ''; }
+  function showError(msg) {
+    var box = document.createElement('div');
+    box.className = 'errbox'; box.textContent = msg;
+    els.body.innerHTML = ''; els.body.appendChild(box);
+  }
+  function setCorrected(cq) {
+    if (cq) { els.corrected.hidden = false; els.corrected.innerHTML = 'Showing results for <b>' + esc(cq) + '</b>'; }
+    else { els.corrected.hidden = true; els.corrected.textContent = ''; }
+  }
+  function setView(v) {
+    state.view = v;
+    els.back.hidden = (v === 'search');
+  }
+  function renderSearchHome() {
+    setView('search');
+    var n = state.outlet ? (state.outlet.brands || []).length : 0;
+    els.body.innerHTML = '<div class="empty">Type to see suggestions, press Enter for full results.<br><span class="mono">' +
+      (state.outlet ? 'outlet ' + esc(state.outlet.outlet_id) + ' · ' + n + ' brands · ' + esc(els.serviceSel.value) : 'no outlet') + '</span></div>';
+  }
+
+  // ------------------------------------------------------------------ suggest
+  function runSuggest(q) {
+    q = (q || '').trim();
+    if (!q) { state.suggestions = []; state.activeIdx = -1; setCorrected(null); setStatus(''); renderSearchHome(); return; }
+    var seq = ++state.suggestSeq;
+    setStatus('Suggesting "' + q + '"…');
+    callApi(apiPath('/suggest'), commonParams({ q: q })).then(function (r) {
+      if (seq !== state.suggestSeq) return;          // stale response, drop it
+      if (state.view !== 'search') return;           // user moved on to a results view
+      state.lastUrl = r.url; state.lastContext = null;
+      showInspector(r);
+      setStatus('suggest · ' + r.latency + ' ms' + (r.data && r.data.meta && r.data.meta.request_id ? ' · ' + r.data.meta.request_id : ''));
+      var d = isObj(r.data) ? r.data : {};
+      state.suggestions = (!r.error && Array.isArray(d.suggestions)) ? d.suggestions : [];
+      state.activeIdx = -1;
+      state.lastQuery = q;
+      renderDebug('suggest', r, { q: q });
+      if (r.error) { setCorrected(null); showError(r.error); return; }
+      setCorrected(d.corrected_query);
+      renderSuggestions();
+    });
+  }
+  var debouncedSuggest = debounce(runSuggest, 150);
+
+  // ------------------------------------------------------------------ flags
+  function flagBtn(item) {
+    state.flagItems.push(item);
+    return '<button class="flag" data-flag="' + (state.flagItems.length - 1) + '" title="Flag this as wrong">⚑</button>';
+  }
+  function visibleList() {
+    if (state.view === 'search') return state.suggestions.map(function (s) { return s.label + ' [' + s.kind + ' · ' + s.subtext + ']'; });
+    return state.lastBrands.map(function (b) { return b.label + ' [' + b.screen + ']'; });
+  }
+  function sendFlag(item) {
+    var what = item.label ? '"' + item.label + '"' : 'this query';
+    var note = window.prompt('Flag ' + what + ' for "' + state.lastQuery + '".\nWhat is wrong, and what did you expect?', '');
+    if (note === null) return;
+    var payload = {
+      item: item, note: note, query: state.lastQuery, view: state.view, context: state.lastContext,
+      outlet_id: state.outlet && state.outlet.outlet_id, service_type: els.serviceSel.value,
+      visible: visibleList(), request_url: state.lastUrl
+    };
+    fetch(apiBase() + apiPath('/flags'), { method: 'POST', headers: flagHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify(payload) })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(loadFlags)
+      .catch(function (e) { window.alert('Could not save the flag: ' + e.message); });
+  }
+  function loadFlags() {
+    return fetch(apiBase() + apiPath('/flags')).then(function (r) { return r.json(); }).then(function (flags) {
+      if (flags && Array.isArray(flags.flags)) flags = flags.flags;          // Lambda wraps the list
+      flags = Array.isArray(flags) ? flags : [];
+      els.flagsCount.textContent = flags.length ? '(' + flags.length + ')' : '';
+      if (!flags.length) return;
+      els.flagsBody.innerHTML = '<ul class="flag-list">' + flags.map(function (f) {
+        var it = f.item || {};
+        return '<li><div class="fhead"><span class="fq">“' + esc(f.query) + '”</span>' +
+          '<span class="chip">' + esc(f.view || '') + (f.context ? ' · ' + esc(f.context) : '') + '</span>' +
+          '<span class="muted">' + esc(it.type || '') + (it.label ? ': ' + esc(it.label) : '') + '</span>' +
+          '<button class="flag fdel" data-del="' + esc(f.id) + '" title="Delete this flag">×</button></div>' +
+          (f.note ? '<div class="fnote">' + esc(f.note) + '</div>' : '') +
+          '<div class="muted mono" style="font-size:11px">outlet ' + esc(f.outlet_id) + ' · ' + esc(f.service_type) + ' · ' + esc((f.created_at || '').slice(0, 19).replace('T', ' ')) + '</div></li>';
+      }).join('') + '</ul>';
+    }).catch(function () { /* server without /api/flags: keep the hint text */ });
+  }
+
+  function renderSuggestions() {
+    setView('search');
+    if (!state.suggestions.length) {
+      els.body.innerHTML = '<div class="empty">No suggestions for “' + esc(state.lastQuery) + '”.<br>Press Enter for full search.</div>';
+      return;
+    }
+    state.flagItems = [];
+    var html = '<ul class="sugg" id="suggList">' + state.suggestions.map(function (s, i) {
+      var icon = s.image || s.icon;
+      var ico = icon ? '<img src="' + esc(icon) + '" alt="">' : esc(String(s.kind || '?').slice(0, 2).toUpperCase());
+      return '<li data-i="' + i + '" class="' + (i === state.activeIdx ? 'active' : '') + '">' +
+        '<div class="ico">' + ico + '</div>' +
+        '<div class="main"><div class="label">' + highlight(s.label, state.lastQuery) + '</div>' +
+        (s.subtext ? '<div class="sub">' + esc(s.subtext) + '</div>' : '') +
+        '<div class="chips"><span class="chip kind-' + esc(s.kind) + '">' + esc(s.kind) + '</span>' +
+        '<span class="chip screen">' + esc(s.screen) + '</span></div></div>' +
+        flagBtn({ type: 'suggestion', position: i + 1, id: s.id, kind: s.kind, label: s.label, subtext: s.subtext, screen: s.screen, target: s.target }) +
+        '</li>';
+    }).join('') + '</ul>';
+    els.body.innerHTML = html;
+  }
+  // Syncs the active suggestion in the phone mock and the debug table.
+  function syncActive(scroll) {
+    var lis = els.body.querySelectorAll('.sugg li');
+    for (var i = 0; i < lis.length; i++) lis[i].classList.toggle('active', i === state.activeIdx);
+    var s = state.suggestions[state.activeIdx];
+    var activeId = s && s.id != null ? String(s.id) : null;
+    var rows = els.debugBody.querySelectorAll('tr.srow');
+    for (var j = 0; j < rows.length; j++) rows[j].classList.toggle('sel', activeId != null && rows[j].getAttribute('data-sid') === activeId);
+    if (scroll && lis[state.activeIdx]) lis[state.activeIdx].scrollIntoView({ block: 'nearest' });
+  }
+  function moveActive(delta) {
+    if (state.view !== 'search' || !state.suggestions.length) return;
+    var n = state.suggestions.length;
+    if (delta) state.activeIdx = state.activeIdx < 0 ? (delta > 0 ? 0 : n - 1) : (state.activeIdx + delta + n) % n;
+    syncActive(true);
+  }
+
+  // ------------------------------------------------------------------ selecting a suggestion
+  function selectSuggestion(s) {
+    debouncedSuggest.cancel(); state.suggestSeq++;
+    if (s.screen === 'grouped_view') {
+      // every grouped suggestion (dish, cuisine, category, product) maps back exactly via context=<kind>
+      var ctx = ['dish', 'cuisine', 'category', 'product'].indexOf(s.kind) >= 0 ? s.kind : null;
+      runSearch(s.label, ctx, 'restaurants', s);
+    } else {
+      renderOpens(s);
+    }
+  }
+  function renderOpens(s) {
+    setView('opens');
+    setCorrected(null);
+    setStatus('Tapped suggestion (no API call)');
+    var t = s.target;
+    var rows = [['id', s.id], ['kind', s.kind], ['screen', s.screen]];
+    if (t && t.brand_id != null) rows.push(['brand', t.brand_id + ' · ' + brandName(t.brand_id)]);
+    if (t) Object.keys(t).forEach(function (k) {
+      if (k === 'brand_id') return;
+      var v = t[k];
+      rows.push([k, Array.isArray(v) ? v.join(', ') + ' (' + v.length + ')' : v]);
+    });
+    state.flagItems = [];
+    els.body.innerHTML = '<div class="card">' +
+      '<div style="display:flex;align-items:flex-start"><h3 style="flex:1">' + esc(s.label) + '</h3>' +
+      flagBtn({ type: 'opens', id: s.id, kind: s.kind, label: s.label, subtext: s.subtext, screen: s.screen, target: s.target }) + '</div>' + (s.subtext ? '<div class="muted">' + esc(s.subtext) + '</div>' : '') +
+      '<div class="desc">' + esc(describeTarget(s.screen, t)) + '</div>' +
+      '<dl>' + rows.map(function (r) { return '<dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1] == null ? 'null' : r[1]) + '</dd>'; }).join('') + '</dl>' +
+      '</div>';
+  }
+
+  // ------------------------------------------------------------------ search (restaurants / results)
+  function runSearch(q, context, mode, fromSuggestion) {
+    q = (q || '').trim();
+    if (!q) return;
+    debouncedSuggest.cancel(); state.suggestSeq++;
+    var seq = ++state.searchSeq;
+    setView(mode);
+    setCorrected(null);
+    state.lastQuery = q;
+    state.lastContext = context || null;
+    setStatus('Searching "' + q + '"' + (context ? ' (context=' + context + ')' : '') + '…');
+    els.body.innerHTML = '<div class="empty">Loading…</div>';
+    callApi(apiPath('/search'), commonParams({ q: q, context: context })).then(function (r) {
+      if (seq !== state.searchSeq || state.view !== mode) return;
+      state.lastUrl = r.url;
+      showInspector(r);
+      renderDebug('search', r, { q: q, context: context });
+      setStatus('search · ' + r.latency + ' ms' + (r.data && r.data.meta && r.data.meta.request_id ? ' · ' + r.data.meta.request_id : ''));
+      if (r.error) { showError(r.error); return; }
+      var d = r.data || {};
+      setCorrected(d.corrected_query);
+      if (mode === 'restaurants') renderRestaurants(q, context, d, fromSuggestion);
+      else renderResults(q, d);
+    });
+  }
+  function noResult(d) {
+    var brands = Array.isArray(d.brands) ? d.brands : [];
+    return (d.meta && d.meta.code === 204) || brands.length === 0;
+  }
+  function renderRestaurants(q, context, d) {
+    var brands = Array.isArray(d.brands) ? d.brands : [];
+    var head = '<div class="view-title">Restaurants</div><div class="view-sub">for “' + esc(q) + '”' +
+      (context ? ' · context=' + esc(context) : '') + ' · ' + brands.length + ' brand' + (brands.length === 1 ? '' : 's') +
+      (d.total != null ? ' · total ' + esc(d.total) : '') + '</div>';
+    if (noResult(d)) { els.body.innerHTML = head + '<div class="empty">No restaurants (meta.code ' + esc(d.meta && d.meta.code) + ').</div>'; return; }
+    state.flagItems = []; state.lastBrands = brands;
+    els.body.innerHTML = head + brands.map(function (b, i) {
+      var prods = Array.isArray(b.products) ? b.products : [];
+      return '<div class="tile"><div class="tile-head"><div class="main">' +
+        '<div class="tile-name">' + esc(b.label || brandName(b.brand_id)) + ' <span class="mono muted">#' + esc(b.brand_id) + '</span></div>' +
+        '<div class="opens">' + esc(describeTarget(b.screen, b.target, b.brand_id)) + '</div>' +
+        '<div class="chips" style="margin-top:3px"><span class="chip screen">' + esc(b.screen) + '</span></div></div>' +
+        flagBtn({ type: 'restaurant', position: i + 1, brand_id: b.brand_id, label: b.label, screen: b.screen, target: b.target }) +
+        '</div>' +
+        (prods.length ? '<details><summary>' + prods.length + ' product' + (prods.length === 1 ? '' : 's') + '</summary>' +
+          prods.map(function (p, j) { return productRow(p, b, j); }).join('') + '</details>'
+          : '<div class="prod muted">No products listed</div>') +
+        '</div>';
+    }).join('');
+  }
+  function productRow(p, b, j) {
+    var matched = Array.isArray(p.matched) ? p.matched : [];
+    var dbg = '';
+    if (p.score != null || matched.length) {
+      dbg = '<div class="pdbg">' + (p.score != null ? '<span class="score">score ' + esc(fmtNum(p.score)) + '</span>' : '') +
+        matched.map(function (m) { return '<span class="chip clause" title="Elasticsearch clause that hit this product">' + esc(m) + '</span>'; }).join('') +
+        '</div>';
+    }
+    return '<div class="prod"><div class="main">' + esc(p.label) +
+      '<div class="ids">product ' + esc(p.product_id) + ' · category ' + esc(p.category_id) + '</div>' + dbg + '</div>' +
+      flagBtn({ type: 'product', position: (j || 0) + 1, product_id: p.product_id, category_id: p.category_id, label: p.label,
+                brand_id: b && b.brand_id, brand: b && b.label, score: p.score, matched: p.matched }) +
+      '</div>';
+  }
+  function renderResults(q, d) {
+    var brands = Array.isArray(d.brands) ? d.brands : [];
+    var f = d.filters || {};
+    var chips = [];
+    if (f.veg === true) chips.push('<span class="chip on">veg only</span>');
+    else if (f.veg === false) chips.push('<span class="chip on">non-veg</span>');
+    else chips.push('<span class="chip">veg: none</span>');
+    (Array.isArray(f.diets) ? f.diets : []).forEach(function (x) { chips.push('<span class="chip on">diet: ' + esc(x) + '</span>'); });
+    if (!f.diets || !f.diets.length) chips.push('<span class="chip">diets: none</span>');
+    var head = '<div class="view-title">Results</div><div class="view-sub">for “' + esc(q) + '” · ' + brands.length +
+      ' brand' + (brands.length === 1 ? '' : 's') + (d.total != null ? ' · total ' + esc(d.total) : '') + '</div>' +
+      '<div class="filters"><span class="muted" style="font-size:11px">Detected filters:</span>' + chips.join('') + '</div>';
+    if (noResult(d)) { els.body.innerHTML = head + '<div class="empty">No results (meta.code ' + esc(d.meta && d.meta.code) + ').</div>'; return; }
+    state.flagItems = []; state.lastBrands = brands;
+    els.body.innerHTML = head + brands.map(function (b, i) {
+      var prods = Array.isArray(b.products) ? b.products : [];
+      return '<div class="tile"><div class="tile-head"><div class="main">' +
+        '<div class="tile-name">' + esc(b.label || brandName(b.brand_id)) + ' <span class="mono muted">#' + esc(b.brand_id) + '</span></div>' +
+        (b.screen ? '<div class="opens">' + esc(describeTarget(b.screen, b.target, b.brand_id)) + '</div>' : '') +
+        '</div>' + flagBtn({ type: 'result_brand', position: i + 1, brand_id: b.brand_id, label: b.label, screen: b.screen }) + '</div>' +
+        prods.map(function (p, j) { return productRow(p, b, j); }).join('') +
+        '</div>';
+    }).join('');
+  }
+
+  // ------------------------------------------------------------------ inspector: last call
+  function showInspector(r) {
+    var d = r.data;
+    var code = d && d.meta && d.meta.code;
+    var badges = '<span class="badge ' + (r.status >= 200 && r.status < 300 ? 'ok' : 'err') + '">HTTP ' + (r.status || 'ERR') + '</span> ';
+    if (code != null) badges += '<span class="badge ' + (code === 200 ? 'ok' : code === 204 ? 'warn' : 'err') + '">meta.code ' + esc(code) + '</span> ';
+    badges += '<span class="badge">' + r.latency + ' ms</span>';
+    els.lastBadges.innerHTML = badges;
+    var json = '';
+    if (d != null) { try { json = JSON.stringify(d, null, 2); } catch (e) { json = String(r.text); } }
+    else json = r.text || '(empty body)';
+    els.lastCall.innerHTML =
+      '<div class="req-line"><span class="badge">GET</span><span class="req-url"><a href="' + esc(r.url) + '" target="_blank" rel="noopener">' + esc(r.url) + '</a></span></div>' +
+      (d && d.meta && d.meta.request_id ? '<div class="muted mono" style="margin-top:4px">request_id ' + esc(d.meta.request_id) + '</div>' : '') +
+      (r.error ? '<div class="errbox" style="margin:8px 0 0">' + esc(r.error) + '</div>' : '') +
+      '<details style="margin-top:8px"><summary class="muted">Response JSON (' + json.length.toLocaleString() + ' chars)</summary><pre class="json">' + esc(json) + '</pre></details>';
+  }
+
+  // ------------------------------------------------------------------ inspector: debug
+  var TIER_CLASS = { 'exact': 't-ok', 'whole word': 't-ok', 'prefix': 't-info', 'fuzzy': 't-warn', 'trigram': 't-grey', 'none': 't-grey' };
+  var PIPELINE = [
+    ['docs_retrieved', 'retrieved', 'Elasticsearch documents retrieved for the query'],
+    ['buckets_built', 'buckets', 'Distinct suggestion candidates (dish, brand, cuisine, category, product) built from those docs'],
+    ['text_matched', 'text-matched', 'Candidates whose own label matches the query text (any tier)'],
+    ['after_threshold', 'after threshold', 'Candidates whose tier is close enough to the best match'],
+    ['after_skip', 'after skip', 'After skip rules (e.g. categories that duplicate a dish)'],
+    ['returned', 'returned', 'Returned to the app after caps']
+  ];
+  var DROP_REASONS = [
+    ['threshold', 'Match tier too weak compared to the best match'],
+    ['skip_category', 'Category skipped (duplicates a better suggestion)'],
+    ['cap', 'Ranked below the per-kind or total cap'],
+    ['not_suggestible', 'Kind not eligible to be suggested'],
+    ['deal_brand', 'Deal brand, excluded from suggestions'],
+    ['no_text_match', 'Retrieved, but its label does not match the query text']
+  ];
+
+  function tierBadge(name, tier) {
+    var label = name || (tier != null ? 'tier ' + tier : '');
+    if (!label) return '<span class="muted">-</span>';
+    return '<span class="tier ' + (TIER_CLASS[name] || '') + '"' + (tier != null ? ' title="tier ' + esc(tier) + '"' : '') + '>' + esc(label) + '</span>';
+  }
+  function kindOf(x) {
+    if (x.kind) return x.kind;
+    var m = /^([a-z_]+):/.exec(String(x.id || ''));
+    return m ? m[1] : (x.rank_kind || x.kind_rank || '?');
+  }
+  function brandList(arr) {
+    if (!Array.isArray(arr)) return [];
+    return arr.map(function (b) {
+      if (isObj(b)) return { id: b.brand_id != null ? b.brand_id : b.id, label: b.label || brandName(b.brand_id != null ? b.brand_id : b.id) };
+      return { id: b, label: brandName(b) };
+    });
+  }
+  function brandsCell(arr) {
+    var bl = brandList(arr);
+    if (!bl.length) return '<span class="muted">0</span>';
+    return '<details><summary>' + plural(bl.length, 'brand') + '</summary><ul class="mini">' + bl.map(function (b) {
+      return '<li><span>' + esc(b.label) + '</span><span class="c">#' + esc(b.id) + '</span></li>';
+    }).join('') + '</ul></details>';
+  }
+  function clausesCell(rb) {
+    if (!isObj(rb)) return '<span class="muted">-</span>';
+    var keys = Object.keys(rb).sort(function (a, b) { return (rb[b] || 0) - (rb[a] || 0); });
+    if (!keys.length) return '<span class="muted">-</span>';
+    return '<details><summary>' + plural(keys.length, 'clause') + '</summary><ul class="mini clauses">' + keys.map(function (k) {
+      return '<li><span class="k">' + esc(k) + '</span><span class="c">' + esc(fmtNum(rb[k])) + '</span></li>';
+    }).join('') + '</ul></details>';
+  }
+  function variantTag(v) {
+    if (!v) return '';
+    return ' <span class="variant' + (v === 'corrected' ? ' corr' : '') + '">(' + esc(v) + ')</span>';
+  }
+  function matchCell(s) {
+    if (s.matched_query == null && s.matched_text == null) return '<span class="muted">-</span>';
+    return '<div class="match">query <code>' + esc(s.matched_query) + '</code>' + variantTag(s.query_variant) +
+      ' &harr; <code>' + esc(s.matched_text) + '</code></div>';
+  }
+  function vegText(v) { return v === true ? 'veg only' : v === false ? 'non-veg' : 'none'; }
+
+  function normQuery(dq, fallback) {
+    var q = {};
+    if (isObj(dq)) Object.keys(dq).forEach(function (k) { q[k] = dq[k]; });
+    else if (typeof dq === 'string') q.original = dq;
+    Object.keys(fallback).forEach(function (k) { if (q[k] === undefined) q[k] = fallback[k]; });
+    return q;
+  }
+  function queryCard(q, kind) {
+    var changed = q.corrected && String(q.corrected) !== String(q.original);
+    var html = '<div class="qcard"><div class="qline"><span class="q">' + esc(q.original) + '</span>' +
+      (changed ? '<span class="muted">&rarr;</span><span class="fixed">' + esc(q.corrected) + '</span><span class="badge warn">spell-corrected</span>'
+               : '<span class="muted" style="font-size:12px">no spelling correction</span>') + '</div><div class="qmeta">';
+    var veg = kind === 'search' && isObj(q.filters) ? q.filters.veg : q.is_veg;
+    html += '<span class="chip' + (veg != null ? ' on' : '') + '">veg filter: ' + esc(vegText(veg)) + '</span>';
+    if (kind === 'search') {
+      var diets = isObj(q.filters) && Array.isArray(q.filters.diets) ? q.filters.diets : [];
+      html += '<span class="chip' + (diets.length ? ' on' : '') + '">diets: ' + esc(diets.length ? diets.join(', ') : 'none') + '</span>';
+      html += '<span class="chip' + (q.context ? ' on' : '') + '">context: ' + esc(q.context || 'none (free text)') + '</span>';
+      if (q.exact_value != null) html += '<span class="chip on">exact value: ' + esc(q.exact_value) + '</span>';
+    }
+    if (q.kept_as_dish_name) html += '<span class="chip on" title="The query was kept as a dish name instead of being turned into a filter">kept as dish name</span>';
+    return html + '</div></div>';
+  }
+  function funnel(p, fallbackDocs) {
+    var steps = PIPELINE.filter(function (s) { return p && p[s[0]] != null; });
+    if (!steps.length) {
+      return fallbackDocs != null ? '<div class="funnel"><div class="step last"><div class="n">' + esc(fmtNum(fallbackDocs)) + '</div><div class="l">docs matched</div></div></div>' : '';
+    }
+    var prev = null;
+    return '<div class="funnel">' + steps.map(function (s, i) {
+      var n = p[s[0]], out = '';
+      if (i > 0) {
+        var diff = (typeof prev === 'number' && typeof n === 'number') ? n - prev : null;
+        out += '<div class="arr">&rarr;' + (diff ? '<br>' + (diff > 0 ? '+' : '&minus;') + esc(fmtNum(Math.abs(diff))) : '') + '</div>';
+      }
+      prev = n;
+      return out + '<div class="step' + (i === steps.length - 1 ? ' last' : '') + '" title="' + esc(s[2]) + '"><div class="n">' + esc(fmtNum(n)) + '</div><div class="l">' + esc(s[1]) + '</div></div>';
+    }).join('') + '</div>';
+  }
+
+  function suggestDebug(dbg, d) {
+    var html = '<div class="sec-title">Pipeline <span class="hint">hover a step for what it counts</span></div>' +
+      (funnel(dbg.pipeline, dbg.docs_matched != null ? dbg.docs_matched : dbg.docs_retrieved) || '<div class="muted" style="font-size:12px">No pipeline counts in response.</div>');
+
+    var visible = {};
+    (Array.isArray(d.suggestions) ? d.suggestions : []).forEach(function (s, i) { if (s && s.id != null) visible[String(s.id)] = i; });
+    var rows = Array.isArray(dbg.suggestions) ? dbg.suggestions.slice() : [];
+    if (rows.some(function (s) { return s && s.rank != null; })) rows.sort(function (a, b) { return (a.rank || 0) - (b.rank || 0); });
+    html += '<div class="sec-title">Suggestions (' + rows.length + ') <span class="hint">click a row to highlight it in the phone</span></div>';
+    if (rows.length) {
+      var anyHidden = false;
+      html += '<div class="table-wrap"><table class="dbg"><thead><tr><th>#</th><th>Suggestion</th><th>Tier</th><th>Matched</th><th>Docs</th><th>Brands</th><th>Retrieved by</th></tr></thead><tbody>' +
+        rows.map(function (s, i) {
+          if (!isObj(s)) return '';
+          var kind = kindOf(s), rk = s.rank_kind || s.kind_rank;
+          var hidden = s.id != null && !(String(s.id) in visible);
+          if (hidden) anyHidden = true;
+          var extra = [];
+          if (s.rank_band != null) extra.push('band ' + s.rank_band);
+          if (s.sequence != null) extra.push('seq ' + s.sequence);
+          if (s.brand_rating != null) extra.push('rating ' + s.brand_rating);
+          return '<tr class="srow' + (hidden ? ' hidden-in-ui' : '') + '" data-sid="' + esc(s.id) + '"' + (hidden ? ' title="Not among the visible suggestions"' : '') + '>' +
+            '<td class="muted">' + esc(s.rank != null ? s.rank : i + 1) + '</td>' +
+            '<td><div>' + esc(s.label) + '</div><div style="display:flex;gap:3px;flex-wrap:wrap;margin-top:2px">' +
+              '<span class="chip kind-' + esc(kind) + '">' + esc(kind) + '</span>' +
+              (rk && rk !== kind ? '<span class="chip" title="kind used for ranking">ranked as ' + esc(rk) + '</span>' : '') +
+              (extra.length ? '<span class="chip">' + esc(extra.join(' · ')) + '</span>' : '') + '</div></td>' +
+            '<td>' + tierBadge(s.tier_name, s.tier) + '</td>' +
+            '<td>' + matchCell(s) + '</td>' +
+            '<td class="num">' + (s.docs != null ? esc(fmtNum(s.docs)) : '<span class="muted">-</span>') + '</td>' +
+            '<td>' + brandsCell(s.brands) + '</td>' +
+            '<td>' + clausesCell(s.retrieved_by) + '</td></tr>';
+        }).join('') + '</tbody></table></div>' +
+        '<div class="legend">Tier, strongest first: ' + tierBadge('exact') + tierBadge('whole word') + tierBadge('prefix') + tierBadge('fuzzy') + tierBadge('trigram') +
+        '<span>· clause = <span class="mono">field:mode:variant</span></span>' + (anyHidden ? '<span>· <span style="color:var(--warn)">*</span> not in visible list</span>' : '') + '</div>';
+    }
+
+    var dropped = Array.isArray(dbg.dropped) ? dbg.dropped : [];
+    html += '<div class="sec-title">Dropped (' + dropped.length + ') <span class="hint">candidates that did not make the list, by reason</span></div>';
+    if (!dropped.length) return html + '<div class="muted" style="font-size:12px">Nothing dropped.</div>';
+    var groups = {}, order = [];
+    dropped.forEach(function (x) {
+      var r = (isObj(x) && x.reason) || 'other';
+      if (!groups[r]) { groups[r] = []; order.push(r); }
+      groups[r].push(isObj(x) ? x : { label: String(x) });
+    });
+    var known = DROP_REASONS.map(function (r) { return r[0]; });
+    order.sort(function (a, b) {
+      var ia = known.indexOf(a), ib = known.indexOf(b);
+      return (ia < 0 ? 50 : ia) - (ib < 0 ? 50 : ib);
+    });
+    html += order.map(function (r) {
+      var hint = (DROP_REASONS.filter(function (x) { return x[0] === r; })[0] || [])[1] || '';
+      var items = groups[r];
+      return '<details class="dgroup"' + (r === 'no_text_match' ? '' : ' open') + '><summary><b>' + esc(r.replace(/_/g, ' ')) + '</b> (' + items.length + ')' +
+        (hint ? '<span class="hint">' + esc(hint) + '</span>' : '') + '</summary>' +
+        '<div class="table-wrap"><table class="dbg"><thead><tr><th>Label</th><th>Kind</th><th>Tier</th><th>Detail</th><th>Brands</th></tr></thead><tbody>' +
+        items.map(function (x) {
+          var kind = kindOf(x), rk = x.rank_kind || x.kind_rank;
+          return '<tr><td>' + esc(x.label != null ? x.label : x.id) + '</td>' +
+            '<td><span class="chip kind-' + esc(kind) + '">' + esc(kind) + '</span>' + (rk && rk !== kind ? ' <span class="muted" style="font-size:11px">as ' + esc(rk) + '</span>' : '') + '</td>' +
+            '<td>' + tierBadge(x.tier_name, x.tier) + '</td>' +
+            '<td style="font-size:11.5px">' + (x.detail ? esc(x.detail) : '<span class="muted">-</span>') + '</td>' +
+            '<td>' + brandsCell(x.brands) + '</td></tr>';
+        }).join('') + '</tbody></table></div></details>';
+    }).join('');
+    return html;
+  }
+
+  function searchDebug(dbg, d) {
+    var html = '';
+    if (dbg.docs_retrieved != null) {
+      html += '<div class="sec-title">Retrieval</div><div class="funnel"><div class="step last"><div class="n">' + esc(fmtNum(dbg.docs_retrieved)) +
+        '</div><div class="l">docs retrieved</div></div><div class="arr">&rarr;</div><div class="step"><div class="n">' +
+        esc(Array.isArray(d.brands) ? d.brands.length : 0) + '</div><div class="l">brands shown</div></div></div>';
+    }
+    var brands = Array.isArray(dbg.brands) ? dbg.brands : [];
+    html += '<div class="sec-title">Brands (' + brands.length + ') <span class="hint">per-product score and matched clauses are shown under each product in the phone</span></div>';
+    if (!brands.length) return html + '<div class="muted" style="font-size:12px">No per-brand debug in response.</div>';
+    return html + '<div class="table-wrap"><table class="dbg"><thead><tr><th>#</th><th>Brand</th><th>Best score</th><th>Matched</th><th>Shown</th><th>Screen</th></tr></thead><tbody>' +
+      brands.map(function (b, i) {
+        if (!isObj(b)) return '';
+        return '<tr><td class="muted">' + (i + 1) + '</td>' +
+          '<td>' + esc(b.label || brandName(b.brand_id)) + ' <span class="mono muted">#' + esc(b.brand_id) + '</span></td>' +
+          '<td class="num">' + esc(fmtNum(b.best_score)) + '</td>' +
+          '<td class="num" title="products that matched">' + esc(fmtNum(b.matched_products)) + '</td>' +
+          '<td class="num" title="products shown">' + esc(fmtNum(b.shown)) + '</td>' +
+          '<td>' + (b.screen ? '<span class="chip screen">' + esc(b.screen) + '</span>' : '') +
+            (b.screen_reason ? '<div class="muted" style="font-size:11.5px;margin-top:2px">' + esc(b.screen_reason) + '</div>' : '') + '</td></tr>';
+      }).join('') + '</tbody></table></div>';
+  }
+
+  function otherFields(dbg, handled) {
+    var rest = Object.keys(dbg).filter(function (k) { return handled.indexOf(k) < 0; });
+    if (!rest.length) return '';
+    return '<details style="margin-top:12px"><summary class="muted" style="font-size:12px">Other debug fields (' + rest.length + ')</summary><dl class="kv">' + rest.map(function (k) {
+      var v = dbg[k];
+      var s = (v && typeof v === 'object') ? JSON.stringify(v) : String(v);
+      if (s.length > 600) s = s.slice(0, 600) + '…';
+      return '<dt>' + esc(k) + '</dt><dd>' + esc(s) + '</dd>';
+    }).join('') + '</dl></details>';
+  }
+
+  function renderDebug(kind, r, ctx) {
+    var d = isObj(r.data) ? r.data : {};
+    var dbg = isObj(d.debug) ? d.debug : null;
+    els.debugCtx.textContent = apiPath(kind === 'suggest' ? '/suggest' : '/search') + ' · "' + ctx.q + '"' + (ctx.context ? ' · context=' + ctx.context : '');
+    var html = '';
+    if (r.error) html += '<div class="errbox" style="margin:0 0 8px">' + esc(r.error) + '</div>';
+    if (!dbg) html += '<div class="note">No <span class="mono">debug</span> object in this response; showing what can be read from the request and response.</div>';
+    var D = dbg || {};
+    var fb = kind === 'suggest'
+      ? { original: ctx.q, corrected: d.corrected_query || null, is_veg: D.is_veg }
+      : { original: ctx.q, corrected: d.corrected_query || null, context: ctx.context || null, filters: isObj(d.filters) ? d.filters : undefined };
+    html += queryCard(normQuery(D.query, fb), kind);
+    if (kind === 'suggest') {
+      html += suggestDebug(D, d);
+      if (dbg) html += otherFields(dbg, ['query', 'pipeline', 'suggestions', 'dropped', 'is_veg', 'docs_matched', 'docs_retrieved']);
+    } else {
+      html += searchDebug(D, d);
+      if (dbg) html += otherFields(dbg, ['query', 'docs_retrieved', 'brands']);
+    }
+    els.debugBody.innerHTML = html;
+    if (kind === 'suggest') syncActive(false);
+  }
+
+  // ------------------------------------------------------------------ events
+  els.q.addEventListener('input', function () {
+    if (state.view !== 'search') setView('search');
+    var v = els.q.value;
+    if (!v.trim()) { debouncedSuggest.cancel(); state.suggestSeq++; runSuggest(''); return; }
+    debouncedSuggest(v);
+  });
+  els.q.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowDown') { e.preventDefault(); moveActive(1); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); moveActive(-1); }
+    else if (e.key === 'Enter') {
+      e.preventDefault();
+      if (state.view === 'search' && state.activeIdx >= 0 && state.suggestions[state.activeIdx]) selectSuggestion(state.suggestions[state.activeIdx]);
+      else runSearch(els.q.value, null, 'results');
+    } else if (e.key === 'Escape') {
+      state.activeIdx = -1; moveActive(0);
+    }
+  });
+  document.addEventListener('click', function (e) {
+    var fb = e.target.closest && e.target.closest('.flag[data-flag]');
+    if (fb) {
+      e.preventDefault(); e.stopPropagation();
+      var item = state.flagItems[Number(fb.getAttribute('data-flag'))];
+      if (item) sendFlag(item);
+      return;
+    }
+    var del = e.target.closest && e.target.closest('.flag[data-del]');
+    if (del) {
+      e.preventDefault(); e.stopPropagation();
+      fetch(apiBase() + apiPath('/flags/') + encodeURIComponent(del.getAttribute('data-del')), { method: 'DELETE', headers: flagHeaders() }).then(loadFlags);
+    }
+  }, true);
+  els.flagQueryBtn.addEventListener('click', function () {
+    if (!state.lastQuery) { window.alert('Run a query first.'); return; }
+    sendFlag({ type: 'query' });
+  });
+  els.body.addEventListener('click', function (e) {
+    var li = e.target.closest('.sugg li');
+    if (li) {
+      var s = state.suggestions[Number(li.getAttribute('data-i'))];
+      if (s) { state.activeIdx = Number(li.getAttribute('data-i')); selectSuggestion(s); }
+    }
+  });
+  // Clicking a suggestion row in the debug table highlights it in the phone mock.
+  els.debugBody.addEventListener('click', function (e) {
+    if (e.target.closest('details')) return;   // expanding brands / clauses
+    var tr = e.target.closest('tr.srow');
+    if (!tr || state.view !== 'search') return;
+    var sid = tr.getAttribute('data-sid');
+    for (var i = 0; i < state.suggestions.length; i++) {
+      if (String(state.suggestions[i].id) === sid) { state.activeIdx = (state.activeIdx === i ? -1 : i); syncActive(true); return; }
+    }
+  });
+  els.back.addEventListener('click', function () {
+    state.searchSeq++;
+    setCorrected(null);
+    setView('search');
+    els.q.focus();
+    if (els.q.value.trim()) runSuggest(els.q.value); else renderSearchHome();
+  });
+  els.outletSel.addEventListener('change', function () {
+    var o = state.outlets[Number(els.outletSel.value)];
+    setOutlet(o || null);
+    if (state.view === 'search' && els.q.value.trim()) runSuggest(els.q.value);
+    else if (state.view === 'search') renderSearchHome();
+  });
+  els.serviceSel.addEventListener('change', function () {
+    if (state.view === 'search' && els.q.value.trim()) runSuggest(els.q.value);
+    else if (state.view === 'search') renderSearchHome();
+  });
+  els.apiBase.addEventListener('change', function () {
+    loadOutlets();
+  });
+  $('reloadOutlets').addEventListener('click', loadOutlets);
+  QUICK.forEach(function (q) {
+    var b = document.createElement('button');
+    b.className = 'chip'; b.type = 'button'; b.textContent = q;
+    b.addEventListener('click', function (e) {
+      els.q.value = q;
+      if (e.shiftKey) runSearch(q, null, 'results');
+      else { setView('search'); debouncedSuggest.cancel(); runSuggest(q); els.q.focus(); }
+    });
+    els.quick.appendChild(b);
+  });
+
+  // ------------------------------------------------------------------ init
+  els.apiBase.value = defaultBase();
+  renderSearchHome();
+  var ready = loadOutlets();
+  loadFlags();
+  // Test hook: ?autorun=<query>[&mode=suggest|results|restaurants&context=dish] runs a call once outlets load.
+  try {
+    var sp = new URLSearchParams(window.location.search), auto = sp.get('autorun');
+    if (auto) ready.then(function () {
+      els.q.value = auto;
+      var mode = sp.get('mode') || 'suggest';
+      if (mode === 'suggest') runSuggest(auto); else runSearch(auto, sp.get('context'), mode);
+    });
+  } catch (e) { /* URLSearchParams unavailable */ }
+})();
+</script>
+</body>
+</html>
