@@ -719,6 +719,7 @@
       return '<div class="tile"><div class="tile-head"><div class="main">' +
         '<div class="tile-name">' + esc(b.label || brandName(b.brand_id)) + ' <span class="mono muted">#' + esc(b.brand_id) + '</span></div>' +
         '<div class="opens">' + esc(describeTarget(b.screen, b.target, b.brand_id)) + '</div>' +
+        tilePhoto(b) +
         '<div class="chips" style="margin-top:3px"><span class="chip screen">' + esc(b.screen) + '</span></div></div>' +
         flagBtn({ type: 'restaurant', position: i + 1, brand_id: b.brand_id, label: b.label, screen: b.screen, target: b.target }) +
         '</div>' +
@@ -728,6 +729,14 @@
         '</div>';
     }).join('');
   }
+  // Which product the tile photo comes from (debug field image_product): best match, bestsellers first.
+  function tilePhoto(b) {
+    var ip = b.image_product;
+    if (!ip) return '';
+    return '<div class="muted" style="font-size:12px;margin-top:2px">Tile photo: ' + esc(ip.label) +
+      ' <span class="mono">#' + esc(ip.product_id) + '</span>' + (ip.bestseller ? ' · bestseller' : ' · not a bestseller') +
+      (b.image ? '' : ' (no image URL indexed yet)') + '</div>';
+  }
   function productRow(p, b, j) {
     var matched = Array.isArray(p.matched) ? p.matched : [];
     var dbg = '';
@@ -736,7 +745,7 @@
         matched.map(function (m) { return '<span class="chip clause" title="Elasticsearch clause that hit this product">' + esc(m) + '</span>'; }).join('') +
         '</div>';
     }
-    return '<div class="prod"><div class="main">' + esc(p.label) +
+    return '<div class="prod"><div class="main">' + esc(p.label) + (p.bestseller ? ' <span class="chip">bestseller</span>' : '') +
       '<div class="ids">product ' + esc(p.product_id) + ' · category ' + esc(p.category_id) + '</div>' + dbg + '</div>' +
       flagBtn({ type: 'product', position: (j || 0) + 1, product_id: p.product_id, category_id: p.category_id, label: p.label,
                 brand_id: b && b.brand_id, brand: b && b.label, score: p.score, matched: p.matched }) +
@@ -761,6 +770,7 @@
       return '<div class="tile"><div class="tile-head"><div class="main">' +
         '<div class="tile-name">' + esc(b.label || brandName(b.brand_id)) + ' <span class="mono muted">#' + esc(b.brand_id) + '</span></div>' +
         (b.screen ? '<div class="opens">' + esc(describeTarget(b.screen, b.target, b.brand_id)) + '</div>' : '') +
+        tilePhoto(b) +
         '</div>' + flagBtn({ type: 'result_brand', position: i + 1, brand_id: b.brand_id, label: b.label, screen: b.screen }) + '</div>' +
         prods.map(function (p, j) { return productRow(p, b, j); }).join('') +
         '</div>';
