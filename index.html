@@ -181,6 +181,57 @@
   .quick > span { width: 100%; font-size: 11px; color: var(--muted); }
 
   /* ---------- inspector ---------- */
+
+  /* ---- simulated app screens ---- */
+  .scr { padding: 8px 14px 14px; }
+  .scr-crumb { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+  .scr-title { font-size: 17px; font-weight: 700; margin: 2px 0 2px; }
+  .scr-sub { font-size: 12.5px; color: var(--muted); margin-bottom: 10px; }
+  .scr-note { font-size: 12px; color: var(--muted); background: var(--panel-2); border: 1px dashed var(--border); border-radius: 8px; padding: 8px 10px; margin: 10px 0; }
+  .scr-cat { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 12px 0 4px; }
+  .scr-item { display: block; width: 100%; text-align: left; font: inherit; background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 9px 11px; margin-bottom: 6px; cursor: pointer; color: var(--text); }
+  .scr-item:hover { background: var(--hover); }
+  .scr-item.hl { border-color: var(--accent); box-shadow: inset 4px 0 0 var(--accent); }
+  .scr-item .ids { font-size: 11px; color: var(--muted); font-family: var(--mono); }
+  .tile-head { cursor: pointer; }
+  .tile-head:hover .tile-name { text-decoration: underline; }
+  /* ---- decision tree panel ---- */
+  #treePanel .panel-body { display: flex; flex-direction: column; gap: 8px; }
+  .tp-path { font-size: 12.5px; background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px; }
+  .tp-path b { font-weight: 700; }
+  .tp-pick { display: flex; flex-wrap: wrap; gap: 5px; }
+  .tp-pick .grp { flex-basis: 100%; font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+  .tp-pick button { font: inherit; font-size: 12px; padding: 3px 9px; border-radius: 12px; border: 1px solid var(--border); background: var(--panel-2); color: var(--text); cursor: pointer; }
+  .tp-pick button[aria-pressed="true"] { background: #ffd166; border-color: #22304a; color: #22304a; font-weight: 600; }
+  .tp-trees { max-height: 72vh; overflow: auto; border: 1px solid var(--border); border-radius: 8px; padding: 8px; background: var(--panel); }
+  .tp-trees figure { margin: 0 0 14px; }
+  .tp-trees figcaption { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+  .dt-svg { display: block; width: 100%; min-width: 560px; height: auto; color: var(--text); font-family: inherit; }
+  .dt-svg .t { font-size: 13px; fill: currentColor; }
+  .dt-svg .tb { font-weight: 600; }
+  .dt-svg .to { fill: #22304a; font-weight: 600; }
+  .dt-svg .tm { fill: var(--muted); }
+  .dt-svg .lb { font-size: 12px; fill: var(--muted); font-style: italic; }
+  .dt-svg .ln { stroke: currentColor; stroke-width: 1.4; }
+  .dt-svg .proc { fill: var(--panel); stroke: currentColor; stroke-width: 1.2; }
+  .dt-svg .head { fill: var(--panel-2); stroke: currentColor; stroke-width: 1.2; }
+  .dt-svg .dec { fill: var(--panel-2); stroke: currentColor; stroke-width: 1.2; }
+  .dt-svg .out { fill: #ffd166; stroke: #22304a; stroke-width: 1.2; }
+  .dt-svg .drop { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 5 4; }
+  .dt-svg .bdg { fill: currentColor; }
+  .dt-svg .bt { fill: var(--panel); font-size: 11px; font-weight: 700; }
+  .dt-svg .nd { cursor: help; transition: opacity .15s; }
+  .dt-svg.lit .nd:not(.hit) { opacity: .22; }
+  .dt-svg.lit .ln:not(.hit) { opacity: .12; }
+  .dt-svg .nd.hit rect, .dt-svg .nd.hit polygon { stroke: var(--link); stroke-width: 3; }
+  .dt-svg .ln.hit { stroke: var(--link); stroke-width: 2.6; }
+  .guide summary { cursor: pointer; font-weight: 600; font-size: 13px; }
+  .gtab { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  .gtab th, .gtab td { text-align: left; vertical-align: top; border-bottom: 1px solid var(--border); padding: 5px 6px; }
+  .gtab .gn { font-weight: 700; white-space: nowrap; }
+  .gtab .ge { color: var(--muted); }
+  .gtab tr.flash td { background: #ffd16655; }
+  .guide .note { font-size: 12px; color: var(--muted); }
   .inspector { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
   .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow); min-width: 0; }
   .panel > h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 0; padding: 10px 12px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
@@ -287,10 +338,22 @@
     </div>
     <div class="status-line" id="statusLine"></div>
     <div class="phone-body" id="body"></div>
-    <div class="quick" id="quick"><span>Quick tests (click = suggest, shift+click = full search)</span></div>
+    <div class="quick" id="quick"><span>Quick tests (click = suggest; Enter does nothing, as in the app)</span></div>
   </section>
 
   <section class="inspector">
+    <div class="panel" id="treePanel">
+      <h2>Decision tree <span class="ctx" id="treeCtx"></span></h2>
+      <div class="panel-body">
+        <div class="tp-path" id="treePath">Tap a suggestion or a restaurant tile (or a chip below) to light up the branch that fired. Hover a box for what it means.</div>
+        <div class="tp-pick" id="treePick"></div>
+        <div class="tp-trees" id="treeBox">
+          <figure><figcaption>/suggest: steps 1–12 turn the text into at most 10 suggestions; T1–T4 decide where a tap lands.</figcaption><svg viewBox="0 0 810 1589" role="img" aria-label="Suggest decision tree, numbered steps 1 to 12 and tap rules T1 to T5; hover a step for its full meaning." class="dt-svg" data-tree="s"><defs><marker id="ah-s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g class="nd" data-n="n_norm"><title>1 Clean the text, fix spelling: Lower-case; drop bracket text, sizes and symbols. Each word is checked against our own word list (labels, dish and cuisine names) and corrected only if it is not already a known word. A joined or misspelt known name is repaired. The last word is left alone if it starts a known word (the user is still typing). Example: “biryanni” → biryani; “pizzahut” → pizza hut; “piz” stays</title><rect x="60" y="16" width="380" height="41" rx="6" class="proc"/><text x="250" y="41.0" text-anchor="middle" class="t ">Clean the text and fix spelling</text><circle cx="36" cy="36" r="13" class="bdg"/><text x="36" y="40" text-anchor="middle" class="t bt">1</text></g><line data-e="n_norm>n_diet" x1="250" y1="57" x2="250" y2="85" class="ln" marker-end="url(#ah-s)"/><g class="nd" data-n="n_diet"><title>2 Veg / non-veg words: Words like veg, non veg, egg, vegan, jain. If the whole text is a dish name, it is kept as typed. Otherwise the word is removed from the text and applied as a filter. Example: “veg pizza” stays (it is a dish); “veg thali” → “thali”, veg only</title><rect x="60" y="87" width="380" height="41" rx="6" class="proc"/><text x="250" y="112.0" text-anchor="middle" class="t ">Veg / non-veg words: keep, or turn into a filter?</text><circle cx="36" cy="108" r="13" class="bdg"/><text x="36" y="112" text-anchor="middle" class="t bt">2</text></g><line data-e="n_diet>n_ret" x1="250" y1="128" x2="250" y2="156" class="ln" marker-end="url(#ah-s)"/><g class="nd" data-n="n_ret"><title>3 Fetch matching products: Elasticsearch fetches up to 2,000 products: only brands in the app&#x27;s brand→outlet map at those outlets, the service type, not excluded, and the veg filter. The text is matched against product, category and brand labels, dish names (with other and hidden names) and cuisine names (with hidden names such as competitor brands), by whole word, prefix, small typo or 3-letter chunks. Example: “behrouz” fetches biryanis through the Biryani cuisine&#x27;s hidden name</title><rect x="60" y="158" width="380" height="41" rx="6" class="proc"/><text x="250" y="183.0" text-anchor="middle" class="t ">Fetch matching products</text><circle cx="36" cy="178" r="13" class="bdg"/><text x="36" y="182" text-anchor="middle" class="t bt">3</text></g><line data-e="n_ret>n_group" x1="250" y1="199" x2="250" y2="227" class="ln" marker-end="url(#ah-s)"/><g class="nd" data-n="n_group"><title>4 Turn products into candidates: Every fetched product adds itself to a candidate for each of its dishes (its own dish and the parents, plus their other names), each of its cuisines, its brand, its category label and its own label. The same name at several brands is one candidate that lists all those brands. Example: Paneer Pizza feeds the candidates Paneer Pizza, Veg Pizza, Pizza, cuisine Pizza, MOJO, “Value Fun Pizza @ 85”</title><rect x="60" y="229" width="380" height="58" rx="6" class="proc"/><text x="250" y="254.0" text-anchor="middle" class="t ">Turn them into candidates:</text><text x="250" y="271.0" text-anchor="middle" class="t ">dish · cuisine · brand · category · product</text><circle cx="36" cy="258" r="13" class="bdg"/><text x="36" y="262" text-anchor="middle" class="t bt">4</text></g><line data-e="n_group>d_deal" x1="250" y1="287" x2="250" y2="315" class="ln" marker-end="url(#ah-s)"/><g class="nd" data-n="d_deal"><title>5 Deal brand?: Deal and virtual brands (deal_brand_ids: Happy Hours, Steal Deal, 1+1 Deals…) are never suggested as brands (product-team default). Their products still count towards dish, category and product candidates. Example: “happy hours” shows the category Happy Hours, not the brand</title><polygon points="250,317 440,349.0 250,381 60,349.0" class="dec"/><text x="250" y="353.5" text-anchor="middle" class="t tb">Brand candidate of a deal brand?</text><circle cx="36" cy="349" r="13" class="bdg"/><text x="36" y="353" text-anchor="middle" class="t bt">5</text></g><g class="nd" data-n="x_deal"><rect x="510" y="320.0" width="280" height="58" rx="6" class="drop"/><text x="650" y="345.0" text-anchor="middle" class="t tm">Not a brand suggestion</text><text x="650" y="362.0" text-anchor="middle" class="t tm">(its products still count)</text></g><line data-e="d_deal>x_deal" x1="440" y1="349" x2="508" y2="349" class="ln" marker-end="url(#ah-s)"/><text x="450" y="342" class="lb">yes</text><line data-e="d_deal>d_text" x1="250" y1="381" x2="250" y2="409" class="ln" marker-end="url(#ah-s)"/><text x="258" y="400" class="lb">no</text><g class="nd" data-n="d_text"><title>6 Own name matches?: A candidate stays only if its own name (or its other or hidden names) matches the text. A product fetched through some other field, for example its cuisine, does not become a suggestion on its own. Example: “pizza”: the cuisine Italian and the product Farmer&#x27;s Market came in with pizza products, but their own names do not match, so they drop</title><polygon points="250,411 440,443.0 250,475 60,443.0" class="dec"/><text x="250" y="439.0" text-anchor="middle" class="t tb">Does the candidate&#x27;s own name</text><text x="250" y="456.0" text-anchor="middle" class="t tb">match the typed text?</text><circle cx="36" cy="443" r="13" class="bdg"/><text x="36" y="447" text-anchor="middle" class="t bt">6</text></g><g class="nd" data-n="x_text"><rect x="510" y="422.5" width="280" height="41" rx="6" class="drop"/><text x="650" y="447.5" text-anchor="middle" class="t tm">Drop this candidate</text></g><line data-e="d_text>x_text" x1="440" y1="443" x2="508" y2="443" class="ln" marker-end="url(#ah-s)"/><text x="450" y="436" class="lb">no</text><line data-e="d_text>n_tier" x1="250" y1="475" x2="250" y2="503" class="ln" marker-end="url(#ah-s)"/><text x="258" y="494" class="lb">yes</text><g class="nd" data-n="n_tier"><title>7 Grade the match (tier): 4 exact: the name equals the text. 3 whole word: every typed word is a word of the name. 2 prefix: the name&#x27;s words start with the typed words. 1 typo: a word is 1 letter off (2 for words over 5 letters). 0.5 chunks: 60% of 3-letter pieces shared. Exact and whole word count as the same grade when ordering. Example: “pizza”: Pizza 4, Veg Pizza 3; “piz”: Pizza 2; “piza”: Pizza 1</title><rect x="60" y="505" width="380" height="58" rx="6" class="proc"/><text x="250" y="530.0" text-anchor="middle" class="t ">Grade the match (tier):</text><text x="250" y="547.0" text-anchor="middle" class="t ">exact 4 · whole word 3 · prefix 2 · typo 1 · chunks 0.5</text><circle cx="36" cy="534" r="13" class="bdg"/><text x="36" y="538" text-anchor="middle" class="t bt">7</text></g><line data-e="n_tier>n_coal" x1="250" y1="563" x2="250" y2="591" class="ln" marker-end="url(#ah-s)"/><g class="nd" data-n="n_coal"><title>8 Coalesce common items: Products sharing a coalesce_key (dessert, drink, starter…) that are sold by 2+ brands are kept only for the first brand in search_coalesce_priority that is present at the user&#x27;s outlets. Example: dessert priority [1, 45]: when brands 1 (BOX8) and 45 both sell it, only BOX8&#x27;s is kept</title><rect x="60" y="593" width="380" height="58" rx="6" class="proc"/><text x="250" y="618.0" text-anchor="middle" class="t ">Common item sold by several brands?</text><text x="250" y="635.0" text-anchor="middle" class="t ">keep only the priority brand</text><circle cx="36" cy="622" r="13" class="bdg"/><text x="36" y="626" text-anchor="middle" class="t bt">8</text></g><line data-e="n_coal>d_thr" x1="250" y1="651" x2="250" y2="679" class="ln" marker-end="url(#ah-s)"/><g class="nd" data-n="d_thr"><title>9 Below the threshold?: Candidates graded below 50% (score_threshold_ratio) of the best candidate&#x27;s grade are dropped. Example: Best is exact (4): typo (1) and chunk (0.5) matches drop, prefix (2) stays</title><polygon points="250,681 440,713.0 250,745 60,713.0" class="dec"/><text x="250" y="709.0" text-anchor="middle" class="t tb">Grade below half</text><text x="250" y="726.0" text-anchor="middle" class="t tb">of the best grade?</text><circle cx="36" cy="713" r="13" class="bdg"/><text x="36" y="717" text-anchor="middle" class="t bt">9</text></g><g class="nd" data-n="x_thr"><rect x="510" y="692.5" width="280" height="41" rx="6" class="drop"/><text x="650" y="717.5" text-anchor="middle" class="t tm">Drop (too weak)</text></g><line data-e="d_thr>x_thr" x1="440" y1="713" x2="508" y2="713" class="ln" marker-end="url(#ah-s)"/><text x="450" y="706" class="lb">yes</text><line data-e="d_thr>d_skip" x1="250" y1="745" x2="250" y2="773" class="ln" marker-end="url(#ah-s)"/><text x="258" y="764" class="lb">no</text><g class="nd" data-n="d_skip"><title>10 Covered by a dish?: A category candidate named for a dish that is already a candidate, or a product candidate whose products all belong to such a dish, is dropped so the dish speaks for them. Example: “pizza”: Onion Pizza and the category “THIN CRUST Pizzas” drop, Pizza stays</title><polygon points="250,775 440,807.0 250,839 60,807.0" class="dec"/><text x="250" y="803.0" text-anchor="middle" class="t tb">Category or product whose dish</text><text x="250" y="820.0" text-anchor="middle" class="t tb">is already a candidate?</text><circle cx="36" cy="807" r="13" class="bdg"/><text x="36" y="811" text-anchor="middle" class="t bt">10</text></g><g class="nd" data-n="x_skip"><rect x="510" y="786.5" width="280" height="41" rx="6" class="drop"/><text x="650" y="811.5" text-anchor="middle" class="t tm">Drop (the dish covers it)</text></g><line data-e="d_skip>x_skip" x1="440" y1="807" x2="508" y2="807" class="ln" marker-end="url(#ah-s)"/><text x="450" y="800" class="lb">yes</text><line data-e="d_skip>n_rank" x1="250" y1="839" x2="250" y2="867" class="ln" marker-end="url(#ah-s)"/><text x="258" y="858" class="lb">no</text><g class="nd" data-n="n_rank"><title>11 Order the rest: Grade first; then kind (dish › brand › cuisine › child dish › category › product, from kind_order); then the manual sequence (lower first); then brand rating (higher first); then the shorter name. Example: Pizza (dish) before MOJO (brand) before the cuisine Pizza</title><rect x="60" y="869" width="380" height="58" rx="6" class="proc"/><text x="250" y="894.0" text-anchor="middle" class="t ">Order: grade › kind › sequence</text><text x="250" y="911.0" text-anchor="middle" class="t ">› brand rating › shorter name</text><circle cx="36" cy="898" r="13" class="bdg"/><text x="36" y="902" text-anchor="middle" class="t bt">11</text></g><line data-e="n_rank>d_fill" x1="250" y1="927" x2="250" y2="955" class="ln" marker-end="url(#ah-s)"/><g class="nd" data-n="d_fill"><title>12 Keep at most 10: Up to 10 (suggestion_size). A kind is held back at 5 (per_kind_cap) only while a different kind with the same grade is waiting; held-back ones refill slots that stay empty. Brands are exempt from the 5-limit but not from the 10. Example: “chicken tikka”: 2 dishes, then 8 products fill the rest because nothing else ties</title><polygon points="250,957 440,989.0 250,1021 60,989.0" class="dec"/><text x="250" y="985.0" text-anchor="middle" class="t tb">Past 10, or a 6th of one kind</text><text x="250" y="1002.0" text-anchor="middle" class="t tb">while another kind ties?</text><circle cx="36" cy="989" r="13" class="bdg"/><text x="36" y="993" text-anchor="middle" class="t bt">12</text></g><g class="nd" data-n="x_fill"><rect x="510" y="968.5" width="280" height="41" rx="6" class="drop"/><text x="650" y="993.5" text-anchor="middle" class="t tm">Drop (refills empty slots)</text></g><line data-e="d_fill>x_fill" x1="440" y1="989" x2="508" y2="989" class="ln" marker-end="url(#ah-s)"/><text x="450" y="982" class="lb">yes</text><line data-e="d_fill>h_tap" x1="250" y1="1021" x2="250" y2="1049" class="ln" marker-end="url(#ah-s)"/><text x="258" y="1040" class="lb">no</text><g class="nd" data-n="h_tap"><rect x="60" y="1051" width="380" height="58" rx="6" class="head"/><text x="250" y="1076.0" text-anchor="middle" class="t ">At most 10 shown. On a tap, the products</text><text x="250" y="1093.0" text-anchor="middle" class="t ">that matched decide where it goes:</text></g><line data-e="h_tap>d_bonly" x1="250" y1="1109" x2="250" y2="1137" class="ln" marker-end="url(#ah-s)"/><g class="nd" data-n="d_bonly"><title>T1 Brand matched by name only: A brand suggestion where only the brand&#x27;s name matched and none of its products did. A brand whose products also match (e.g. “pizza” → MOJO Pizza) goes on to T2–T4 with those products. Example: “zaza” → ZAZA Mughal Biryani&#x27;s menu</title><polygon points="250,1139 440,1171.0 250,1203 60,1171.0" class="dec"/><text x="250" y="1167.0" text-anchor="middle" class="t tb">Brand suggestion that matched</text><text x="250" y="1184.0" text-anchor="middle" class="t tb">by its name only?</text><circle cx="36" cy="1171" r="13" class="bdg"/><text x="36" y="1175" text-anchor="middle" class="t bt">T1</text></g><g class="nd" data-n="o_brand"><title>Brand menu (category_page): The brand&#x27;s full menu. Subtext: View menu.</title><rect x="510" y="1142.0" width="280" height="58" rx="6" class="out"/><text x="650" y="1167.0" text-anchor="middle" class="t to">Brand menu</text><text x="650" y="1184.0" text-anchor="middle" class="t to">category_page · “View menu”</text></g><line data-e="d_bonly>o_brand" x1="440" y1="1171" x2="508" y2="1171" class="ln" marker-end="url(#ah-s)"/><text x="450" y="1164" class="lb">yes</text><line data-e="d_bonly>d_multi" x1="250" y1="1203" x2="250" y2="1231" class="ln" marker-end="url(#ah-s)"/><text x="258" y="1222" class="lb">no</text><g class="nd" data-n="d_multi"><title>T2 2 or more brands: After coalescing, the suggestion&#x27;s products are sold by 2+ brands at the user&#x27;s outlets: the restaurants view lists them; each tile then follows S6–S7. Example: “pizza” → Pizza: MOJO, Zulu&#x27;s, LeanCrust, WHOLESALE</title><polygon points="250,1233 440,1265.0 250,1297 60,1265.0" class="dec"/><text x="250" y="1261.0" text-anchor="middle" class="t tb">Matched products at</text><text x="250" y="1278.0" text-anchor="middle" class="t tb">2 or more brands?</text><circle cx="36" cy="1265" r="13" class="bdg"/><text x="36" y="1269" text-anchor="middle" class="t bt">T2</text></g><g class="nd" data-n="o_group"><title>Restaurants view (grouped_view): One tile per brand: photo, name and matched products. Subtext: See restaurants.</title><rect x="510" y="1236.0" width="280" height="58" rx="6" class="out"/><text x="650" y="1261.0" text-anchor="middle" class="t to">Restaurants view</text><text x="650" y="1278.0" text-anchor="middle" class="t to">grouped_view · “See restaurants”</text></g><line data-e="d_multi>o_group" x1="440" y1="1265" x2="508" y2="1265" class="ln" marker-end="url(#ah-s)"/><text x="450" y="1258" class="lb">yes</text><line data-e="d_multi>d_one" x1="250" y1="1297" x2="250" y2="1325" class="ln" marker-end="url(#ah-s)"/><text x="258" y="1316" class="lb">no (1 brand)</text><g class="nd" data-n="d_one"><title>T3 One product: One brand, and its matched products are one item (sizes like Regular 7″ and BIG 10″ count as one). Example: “chicken smokey joe” → that product at MOJO</title><polygon points="250,1327 440,1359.0 250,1391 60,1359.0" class="dec"/><text x="250" y="1355.0" text-anchor="middle" class="t tb">Only 1 product matched?</text><text x="250" y="1372.0" text-anchor="middle" class="t tb">(size variants count once)</text><circle cx="36" cy="1359" r="13" class="bdg"/><text x="36" y="1363" text-anchor="middle" class="t bt">T3</text></g><g class="nd" data-n="o_prod"><title>Product (menu_product): The brand&#x27;s menu, scrolled to the product. Subtext: {Brand} · See product.</title><rect x="510" y="1330.0" width="280" height="58" rx="6" class="out"/><text x="650" y="1355.0" text-anchor="middle" class="t to">Product</text><text x="650" y="1372.0" text-anchor="middle" class="t to">menu_product · “{Brand} · See product”</text></g><line data-e="d_one>o_prod" x1="440" y1="1359" x2="508" y2="1359" class="ln" marker-end="url(#ah-s)"/><text x="450" y="1352" class="lb">yes</text><line data-e="d_one>d_cat" x1="250" y1="1391" x2="250" y2="1419" class="ln" marker-end="url(#ah-s)"/><text x="258" y="1410" class="lb">no</text><g class="nd" data-n="d_cat"><title>T4 One category: One brand, several matched products, all in one of its menu categories. Example: MOJO only: “garlic bread” → the Garlic Bread category</title><polygon points="250,1421 440,1453.0 250,1485 60,1453.0" class="dec"/><text x="250" y="1449.0" text-anchor="middle" class="t tb">All matched products</text><text x="250" y="1466.0" text-anchor="middle" class="t tb">in one category?</text><circle cx="36" cy="1453" r="13" class="bdg"/><text x="36" y="1457" text-anchor="middle" class="t bt">T4</text></g><g class="nd" data-n="o_cat"><title>That category (menu_category): The brand&#x27;s menu, opened at that category. Subtext: {Brand} · See products.</title><rect x="510" y="1424.0" width="280" height="58" rx="6" class="out"/><text x="650" y="1449.0" text-anchor="middle" class="t to">That category</text><text x="650" y="1466.0" text-anchor="middle" class="t to">menu_category · “{Brand} · See products”</text></g><line data-e="d_cat>o_cat" x1="440" y1="1453" x2="508" y2="1453" class="ln" marker-end="url(#ah-s)"/><text x="450" y="1446" class="lb">yes</text><line data-e="d_cat>o_dyn" x1="250" y1="1485" x2="250" y2="1513" class="ln" marker-end="url(#ah-s)"/><text x="258" y="1504" class="lb">no</text><g class="nd" data-n="o_dyn"><title>Dynamic category (dynamic_category): A temporary category with only the matched products, titled “Because you searched for …”. Subtext: {Brand} · See products.</title><rect x="60" y="1515" width="380" height="58" rx="6" class="out"/><text x="250" y="1540.0" text-anchor="middle" class="t to">Dynamic category</text><text x="250" y="1557.0" text-anchor="middle" class="t to">dynamic_category · “{Brand} · See products”</text></g></svg></figure>
+          <figure><figcaption>/search: S1–S7, only after a tap on a “See restaurants” suggestion; every brand becomes a tile.</figcaption><svg viewBox="0 0 810 701" role="img" aria-label="Search decision tree, steps S1 to S7: only a restaurants-view tap searches; exact fetch, filters, coalesce, one tile per brand, then each tile opens its product, its category or a dynamic category." class="dt-svg" data-tree="q"><defs><marker id="ah-q" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g class="nd" data-n="s_in"><title>S1 Only from a restaurants-view tap: /search runs only when the user taps a suggestion that opens the restaurants view. The app sends the suggestion&#x27;s name and kind (context). Pressing enter does not search. Example: Tap Pizza (dish) → q=Pizza, context=dish</title><rect x="60" y="16" width="380" height="58" rx="6" class="head"/><text x="250" y="41.0" text-anchor="middle" class="t ">Tap on a “See restaurants” suggestion</text><text x="250" y="58.0" text-anchor="middle" class="t ">(enter never searches)</text><circle cx="36" cy="45" r="13" class="bdg"/><text x="36" y="49" text-anchor="middle" class="t bt">S1</text></g><line data-e="s_in>s_exact" x1="250" y1="74" x2="250" y2="102" class="ln" marker-end="url(#ah-q)"/><g class="nd" data-n="s_exact"><title>S2 Exact fetch: Products whose dish, cuisine, category label or product label equals the tapped name; no spelling correction, no veg stripping. Example: context=dish, q=Pizza → every product in the Pizza dish family</title><rect x="60" y="104" width="380" height="41" rx="6" class="proc"/><text x="250" y="129.0" text-anchor="middle" class="t ">Fetch exactly that suggestion&#x27;s products</text><circle cx="36" cy="124" r="13" class="bdg"/><text x="36" y="128" text-anchor="middle" class="t bt">S2</text></g><line data-e="s_exact>s_filt" x1="250" y1="145" x2="250" y2="173" class="ln" marker-end="url(#ah-q)"/><g class="nd" data-n="s_filt"><title>S3 Outlet and service filters: Same filters as the suggestions: the brand→outlet map and the service type.</title><rect x="60" y="175" width="380" height="58" rx="6" class="proc"/><text x="250" y="200.0" text-anchor="middle" class="t ">Only brands at the user&#x27;s outlets,</text><text x="250" y="217.0" text-anchor="middle" class="t ">and the service type</text><circle cx="36" cy="204" r="13" class="bdg"/><text x="36" y="208" text-anchor="middle" class="t bt">S3</text></g><line data-e="s_filt>s_coal" x1="250" y1="233" x2="250" y2="261" class="ln" marker-end="url(#ah-q)"/><g class="nd" data-n="s_coal"><title>S4 Coalesce common items: As step 8.</title><rect x="60" y="263" width="380" height="58" rx="6" class="proc"/><text x="250" y="288.0" text-anchor="middle" class="t ">Common item at several brands?</text><text x="250" y="305.0" text-anchor="middle" class="t ">keep only the priority brand</text><circle cx="36" cy="292" r="13" class="bdg"/><text x="36" y="296" text-anchor="middle" class="t bt">S4</text></g><line data-e="s_coal>s_group" x1="250" y1="321" x2="250" y2="349" class="ln" marker-end="url(#ah-q)"/><g class="nd" data-n="s_group"><title>S5 One tile per brand: Every brand with matches gets a tile, ordered by its best match, then brand sequence, then rating. Each tile shows up to 10 products (best match, then menu sequence). The photo is the brand&#x27;s best-matching bestseller, else its best match. Example: MOJO&#x27;s tile photo: a bestseller combo (worth judging)</title><rect x="60" y="351" width="380" height="58" rx="6" class="proc"/><text x="250" y="376.0" text-anchor="middle" class="t ">One tile per brand (every brand)</text><text x="250" y="393.0" text-anchor="middle" class="t ">order: best match › sequence › rating</text><circle cx="36" cy="380" r="13" class="bdg"/><text x="36" y="384" text-anchor="middle" class="t bt">S5</text></g><line data-e="s_group>s_t1" x1="250" y1="409" x2="250" y2="437" class="ln" marker-end="url(#ah-q)"/><g class="nd" data-n="s_t1"><title>S6 Tile with one product: As T4, for one brand&#x27;s tile. Example: South Indian → each tile opens its one curd-rice item</title><polygon points="250,439 440,471.0 250,503 60,471.0" class="dec"/><text x="250" y="467.0" text-anchor="middle" class="t tb">Tap a tile: only 1 product</text><text x="250" y="484.0" text-anchor="middle" class="t tb">matched at this brand?</text><circle cx="36" cy="471" r="13" class="bdg"/><text x="36" y="475" text-anchor="middle" class="t bt">S6</text></g><g class="nd" data-n="s_o_prod"><rect x="510" y="442.0" width="280" height="58" rx="6" class="out"/><text x="650" y="467.0" text-anchor="middle" class="t to">Product</text><text x="650" y="484.0" text-anchor="middle" class="t to">menu_product</text></g><line data-e="s_t1>s_o_prod" x1="440" y1="471" x2="508" y2="471" class="ln" marker-end="url(#ah-q)"/><text x="450" y="464" class="lb">yes</text><line data-e="s_t1>s_t2" x1="250" y1="503" x2="250" y2="531" class="ln" marker-end="url(#ah-q)"/><text x="258" y="522" class="lb">no</text><g class="nd" data-n="s_t2"><title>S7 Tile with one category: As T5, for one brand&#x27;s tile. Example: Gulab Jamun → Mealful Rolls opens its dessert category</title><polygon points="250,533 440,565.0 250,597 60,565.0" class="dec"/><text x="250" y="561.0" text-anchor="middle" class="t tb">All its matched products</text><text x="250" y="578.0" text-anchor="middle" class="t tb">in one category?</text><circle cx="36" cy="565" r="13" class="bdg"/><text x="36" y="569" text-anchor="middle" class="t bt">S7</text></g><g class="nd" data-n="s_o_cat"><rect x="510" y="536.0" width="280" height="58" rx="6" class="out"/><text x="650" y="561.0" text-anchor="middle" class="t to">That category</text><text x="650" y="578.0" text-anchor="middle" class="t to">menu_category</text></g><line data-e="s_t2>s_o_cat" x1="440" y1="565" x2="508" y2="565" class="ln" marker-end="url(#ah-q)"/><text x="450" y="558" class="lb">yes</text><line data-e="s_t2>s_o_dyn" x1="250" y1="597" x2="250" y2="625" class="ln" marker-end="url(#ah-q)"/><text x="258" y="616" class="lb">no</text><g class="nd" data-n="s_o_dyn"><rect x="60" y="627" width="380" height="58" rx="6" class="out"/><text x="250" y="652.0" text-anchor="middle" class="t to">Dynamic category</text><text x="250" y="669.0" text-anchor="middle" class="t to">dynamic_category</text></g></svg></figure>
+        </div>
+        <details class="guide"><summary>How to read the trees: every step, in plain words</summary><p class="note">Numbers match the circles in the trees. Hover a box for the same text; click a box to jump here. Config names (in <code>code</code>) are the knobs in <code>config.json</code>.</p><div class="scroll"><table class="gtab"><thead><tr><th>#</th><th>What happens</th><th>Example</th></tr></thead><tbody><tr id="g-n_norm"><td class="gn">1</td><td><b>Clean the text, fix spelling</b><br>Lower-case; drop bracket text, sizes and symbols. Each word is checked against our own word list (labels, dish and cuisine names) and corrected only if it is not already a known word. A joined or misspelt known name is repaired. The last word is left alone if it starts a known word (the user is still typing).</td><td class="ge">“biryanni” → biryani; “pizzahut” → pizza hut; “piz” stays</td></tr><tr id="g-n_diet"><td class="gn">2</td><td><b>Veg / non-veg words</b><br>Words like veg, non veg, egg, vegan, jain. If the whole text is a dish name, it is kept as typed. Otherwise the word is removed from the text and applied as a filter.</td><td class="ge">“veg pizza” stays (it is a dish); “veg thali” → “thali”, veg only</td></tr><tr id="g-n_ret"><td class="gn">3</td><td><b>Fetch matching products</b><br>Elasticsearch fetches up to 2,000 products: only brands in the app&#x27;s brand→outlet map at those outlets, the service type, not excluded, and the veg filter. The text is matched against product, category and brand labels, dish names (with other and hidden names) and cuisine names (with hidden names such as competitor brands), by whole word, prefix, small typo or 3-letter chunks.</td><td class="ge">“behrouz” fetches biryanis through the Biryani cuisine&#x27;s hidden name</td></tr><tr id="g-n_group"><td class="gn">4</td><td><b>Turn products into candidates</b><br>Every fetched product adds itself to a candidate for each of its dishes (its own dish and the parents, plus their other names), each of its cuisines, its brand, its category label and its own label. The same name at several brands is one candidate that lists all those brands.</td><td class="ge">Paneer Pizza feeds the candidates Paneer Pizza, Veg Pizza, Pizza, cuisine Pizza, MOJO, “Value Fun Pizza @ 85”</td></tr><tr id="g-d_deal"><td class="gn">5</td><td><b>Deal brand?</b><br>Deal and virtual brands (deal_brand_ids: Happy Hours, Steal Deal, 1+1 Deals…) are never suggested as brands (product-team default). Their products still count towards dish, category and product candidates.</td><td class="ge">“happy hours” shows the category Happy Hours, not the brand</td></tr><tr id="g-d_text"><td class="gn">6</td><td><b>Own name matches?</b><br>A candidate stays only if its own name (or its other or hidden names) matches the text. A product fetched through some other field, for example its cuisine, does not become a suggestion on its own.</td><td class="ge">“pizza”: the cuisine Italian and the product Farmer&#x27;s Market came in with pizza products, but their own names do not match, so they drop</td></tr><tr id="g-n_tier"><td class="gn">7</td><td><b>Grade the match (tier)</b><br>4 exact: the name equals the text. 3 whole word: every typed word is a word of the name. 2 prefix: the name&#x27;s words start with the typed words. 1 typo: a word is 1 letter off (2 for words over 5 letters). 0.5 chunks: 60% of 3-letter pieces shared. Exact and whole word count as the same grade when ordering.</td><td class="ge">“pizza”: Pizza 4, Veg Pizza 3; “piz”: Pizza 2; “piza”: Pizza 1</td></tr><tr id="g-n_coal"><td class="gn">8</td><td><b>Coalesce common items</b><br>Products sharing a coalesce_key (dessert, drink, starter…) that are sold by 2+ brands are kept only for the first brand in search_coalesce_priority that is present at the user&#x27;s outlets.</td><td class="ge">dessert priority [1, 45]: when brands 1 (BOX8) and 45 both sell it, only BOX8&#x27;s is kept</td></tr><tr id="g-d_thr"><td class="gn">9</td><td><b>Below the threshold?</b><br>Candidates graded below 50% (score_threshold_ratio) of the best candidate&#x27;s grade are dropped.</td><td class="ge">Best is exact (4): typo (1) and chunk (0.5) matches drop, prefix (2) stays</td></tr><tr id="g-d_skip"><td class="gn">10</td><td><b>Covered by a dish?</b><br>A category candidate named for a dish that is already a candidate, or a product candidate whose products all belong to such a dish, is dropped so the dish speaks for them.</td><td class="ge">“pizza”: Onion Pizza and the category “THIN CRUST Pizzas” drop, Pizza stays</td></tr><tr id="g-n_rank"><td class="gn">11</td><td><b>Order the rest</b><br>Grade first; then kind (dish › brand › cuisine › child dish › category › product, from kind_order); then the manual sequence (lower first); then brand rating (higher first); then the shorter name.</td><td class="ge">Pizza (dish) before MOJO (brand) before the cuisine Pizza</td></tr><tr id="g-d_fill"><td class="gn">12</td><td><b>Keep at most 10</b><br>Up to 10 (suggestion_size). A kind is held back at 5 (per_kind_cap) only while a different kind with the same grade is waiting; held-back ones refill slots that stay empty. Brands are exempt from the 5-limit but not from the 10.</td><td class="ge">“chicken tikka”: 2 dishes, then 8 products fill the rest because nothing else ties</td></tr><tr id="g-d_bonly"><td class="gn">T1</td><td><b>Brand matched by name only</b><br>A brand suggestion where only the brand&#x27;s name matched and none of its products did. A brand whose products also match (e.g. “pizza” → MOJO Pizza) goes on to T2–T4 with those products.</td><td class="ge">“zaza” → ZAZA Mughal Biryani&#x27;s menu</td></tr><tr id="g-d_multi"><td class="gn">T2</td><td><b>2 or more brands</b><br>After coalescing, the suggestion&#x27;s products are sold by 2+ brands at the user&#x27;s outlets: the restaurants view lists them; each tile then follows S6–S7.</td><td class="ge">“pizza” → Pizza: MOJO, Zulu&#x27;s, LeanCrust, WHOLESALE</td></tr><tr id="g-d_one"><td class="gn">T3</td><td><b>One product</b><br>One brand, and its matched products are one item (sizes like Regular 7″ and BIG 10″ count as one).</td><td class="ge">“chicken smokey joe” → that product at MOJO</td></tr><tr id="g-d_cat"><td class="gn">T4</td><td><b>One category</b><br>One brand, several matched products, all in one of its menu categories.</td><td class="ge">MOJO only: “garlic bread” → the Garlic Bread category</td></tr><tr id="g-s_in"><td class="gn">S1</td><td><b>Only from a restaurants-view tap</b><br>/search runs only when the user taps a suggestion that opens the restaurants view. The app sends the suggestion&#x27;s name and kind (context). Pressing enter does not search.</td><td class="ge">Tap Pizza (dish) → q=Pizza, context=dish</td></tr><tr id="g-s_exact"><td class="gn">S2</td><td><b>Exact fetch</b><br>Products whose dish, cuisine, category label or product label equals the tapped name; no spelling correction, no veg stripping.</td><td class="ge">context=dish, q=Pizza → every product in the Pizza dish family</td></tr><tr id="g-s_filt"><td class="gn">S3</td><td><b>Outlet and service filters</b><br>Same filters as the suggestions: the brand→outlet map and the service type.</td><td class="ge"></td></tr><tr id="g-s_coal"><td class="gn">S4</td><td><b>Coalesce common items</b><br>As step 8.</td><td class="ge"></td></tr><tr id="g-s_group"><td class="gn">S5</td><td><b>One tile per brand</b><br>Every brand with matches gets a tile, ordered by its best match, then brand sequence, then rating. Each tile shows up to 10 products (best match, then menu sequence). The photo is the brand&#x27;s best-matching bestseller, else its best match.</td><td class="ge">MOJO&#x27;s tile photo: a bestseller combo (worth judging)</td></tr><tr id="g-s_t1"><td class="gn">S6</td><td><b>Tile with one product</b><br>As T4, for one brand&#x27;s tile.</td><td class="ge">South Indian → each tile opens its one curd-rice item</td></tr><tr id="g-s_t2"><td class="gn">S7</td><td><b>Tile with one category</b><br>As T5, for one brand&#x27;s tile.</td><td class="ge">Gulab Jamun → Mealful Rolls opens its dessert category</td></tr></tbody></table></div><div class="scroll"><table class="gtab"><thead><tr><th>Where a tap lands</th><th>What the app shows</th><th>Subtext</th></tr></thead><tbody><tr id="g-o_brand"><td><b>Brand menu</b><br><code>category_page</code></td><td>The brand&#x27;s full menu</td><td>View menu</td></tr><tr id="g-o_group"><td><b>Restaurants view</b><br><code>grouped_view</code></td><td>One tile per brand: photo, name and matched products</td><td>See restaurants</td></tr><tr id="g-o_prod"><td><b>Product</b><br><code>menu_product</code></td><td>The brand&#x27;s menu, scrolled to the product</td><td>{Brand} · See product</td></tr><tr id="g-o_cat"><td><b>That category</b><br><code>menu_category</code></td><td>The brand&#x27;s menu, opened at that category</td><td>{Brand} · See products</td></tr><tr id="g-o_dyn"><td><b>Dynamic category</b><br><code>dynamic_category</code></td><td>A temporary category with only the matched products, titled “Because you searched for …”</td><td>{Brand} · See products</td></tr></tbody></table></div><p class="note">Drops: a dropped candidate is simply not shown; its products can still appear through other candidates.</p></details>
+      </div>
+    </div>
     <div class="panel" id="debugPanel">
       <h2>How the query matched <span class="ctx" id="debugCtx"></span></h2>
       <div class="panel-body" id="debugBody"><span class="muted">Type a query or click a quick test. Every suggest and search call is made with <span class="mono">debug=1</span> and explained here.</span></div>
@@ -329,7 +392,9 @@
     lastContext: null,
     lastUrl: '',
     lastBrands: [],
-    flagItems: []          // payloads behind the ⚑ buttons currently on screen
+    flagItems: [],         // payloads behind the ⚑ buttons currently on screen
+    suggestDebug: null,    // debug block of the last /suggest (paths, screen products)
+    navStack: []           // render functions of the screens behind the current one (Back)
   };
 
   var $ = function (id) { return document.getElementById(id); };
@@ -339,7 +404,8 @@
     q: $('q'), back: $('backBtn'), corrected: $('corrected'), status: $('statusLine'), body: $('body'),
     quick: $('quick'), lastCall: $('lastCall'), lastBadges: $('lastBadges'),
     debugBody: $('debugBody'), debugCtx: $('debugCtx'),
-    flagsBody: $('flagsBody'), flagsCount: $('flagsCount'), flagQueryBtn: $('flagQueryBtn')
+    flagsBody: $('flagsBody'), flagsCount: $('flagsCount'), flagQueryBtn: $('flagQueryBtn'),
+    treePath: $('treePath'), treePick: $('treePick'), treeCtx: $('treeCtx'), treeBox: $('treeBox')
   };
 
   // ------------------------------------------------------------------ utils
@@ -503,14 +569,14 @@
     var at = brand ? ' of ' + brand : '';
     switch (screen) {
       case 'grouped_view':
-        return 'Opens grouped "Restaurants" view (calls /api/search)';
+        return 'Opens the restaurants view (calls /search)';
       case 'menu_category':
         return 'Opens menu' + at + ' at category ' + (t.category_id != null ? t.category_id : '?');
       case 'menu_product':
         return 'Opens menu' + at + ' at product ' + (t.product_id != null ? t.product_id : '?') +
           (t.category_id != null ? ' (category ' + t.category_id + ')' : '');
       case 'category_page':
-        return 'Opens category page' + (t.category_id != null ? ' ' + t.category_id : '') + (brand ? ' for ' + brand : '');
+        return 'Opens the menu' + at;
       case 'dynamic_category':
         var n = Array.isArray(t.product_ids) ? t.product_ids.length : 0;
         return 'Opens dynamic category ' + (t.title ? '“' + t.title + '”' : '(untitled)') + at +
@@ -539,7 +605,7 @@
   function renderSearchHome() {
     setView('search');
     var n = state.outlet ? (state.outlet.brands || []).length : 0;
-    els.body.innerHTML = '<div class="empty">Type to see suggestions, press Enter for full results.<br><span class="mono">' +
+    els.body.innerHTML = '<div class="empty">Type to see suggestions, then tap one. Enter does nothing (no free-text search).<br><span class="mono">' +
       (state.outlet ? 'outlet ' + esc(state.outlet.outlet_id) + ' · ' + n + ' brands · ' + esc(els.serviceSel.value) : 'no outlet') + '</span></div>';
   }
 
@@ -557,6 +623,8 @@
       setStatus('suggest · ' + r.latency + ' ms' + (r.data && r.data.meta && r.data.meta.request_id ? ' · ' + r.data.meta.request_id : ''));
       var d = isObj(r.data) ? r.data : {};
       state.suggestions = (!r.error && Array.isArray(d.suggestions)) ? d.suggestions : [];
+      state.suggestDebug = isObj(d.debug) ? d.debug : null;
+      treePickSuggest();
       state.activeIdx = -1;
       state.lastQuery = q;
       renderDebug('suggest', r, { q: q });
@@ -611,7 +679,7 @@
   function renderSuggestions() {
     setView('search');
     if (!state.suggestions.length) {
-      els.body.innerHTML = '<div class="empty">No suggestions for “' + esc(state.lastQuery) + '”.<br>Press Enter for full search.</div>';
+      els.body.innerHTML = '<div class="empty">No suggestions for “' + esc(state.lastQuery) + '”.</div>';
       return;
     }
     state.flagItems = [];
@@ -647,36 +715,164 @@
   }
 
   // ------------------------------------------------------------------ selecting a suggestion
+  function suggestDebugFor(s) {
+    var list = state.suggestDebug && Array.isArray(state.suggestDebug.suggestions) ? state.suggestDebug.suggestions : [];
+    for (var i = 0; i < list.length; i++) if (String(list[i].id) === String(s.id)) return list[i];
+    return null;
+  }
   function selectSuggestion(s) {
     debouncedSuggest.cancel(); state.suggestSeq++;
+    var dbg = suggestDebugFor(s);
+    if (dbg && dbg.path) treeLight('s', dbg.path, '“' + s.label + '” (' + s.kind + ')');
+    state.navStack = [];
     if (s.screen === 'grouped_view') {
       // every grouped suggestion (dish, cuisine, category, product) maps back exactly via context=<kind>
       var ctx = ['dish', 'cuisine', 'category', 'product'].indexOf(s.kind) >= 0 ? s.kind : null;
       runSearch(s.label, ctx, 'restaurants', s);
     } else {
-      renderOpens(s);
+      var t = s.target || {};
+      var bl = '';
+      (dbg && Array.isArray(dbg.brands) ? dbg.brands : []).forEach(function (b) { if (String(b.brand_id) === String(t.brand_id)) bl = b.label; });
+      openScreen({ screen: s.screen, target: t, brandId: t.brand_id, brandLabel: bl, label: s.label, subtext: s.subtext,
+                   products: dbg && Array.isArray(dbg.screen_products) ? dbg.screen_products : [],
+                   crumb: 'Search › “' + s.label + '”', flag: { type: 'opens', id: s.id, kind: s.kind, label: s.label, subtext: s.subtext, screen: s.screen, target: s.target } });
     }
   }
-  function renderOpens(s) {
-    setView('opens');
+
+  // ------------------------------------------------------------------ simulated app screens
+  // Draws what the app would open for a screen + target, from the response alone (the app makes no
+  // other call): the brand menu itself is not in the response, so only its name is shown.
+  function openScreen(o) {
+    setView('screen');
     setCorrected(null);
-    setStatus('Tapped suggestion (no API call)');
-    var t = s.target;
-    var rows = [['id', s.id], ['kind', s.kind], ['screen', s.screen]];
-    if (t && t.brand_id != null) rows.push(['brand', t.brand_id + ' · ' + brandName(t.brand_id)]);
-    if (t) Object.keys(t).forEach(function (k) {
-      if (k === 'brand_id') return;
-      var v = t[k];
-      rows.push([k, Array.isArray(v) ? v.join(', ') + ' (' + v.length + ')' : v]);
-    });
     state.flagItems = [];
-    els.body.innerHTML = '<div class="card">' +
-      '<div style="display:flex;align-items:flex-start"><h3 style="flex:1">' + esc(s.label) + '</h3>' +
-      flagBtn({ type: 'opens', id: s.id, kind: s.kind, label: s.label, subtext: s.subtext, screen: s.screen, target: s.target }) + '</div>' + (s.subtext ? '<div class="muted">' + esc(s.subtext) + '</div>' : '') +
-      '<div class="desc">' + esc(describeTarget(s.screen, t)) + '</div>' +
-      '<dl>' + rows.map(function (r) { return '<dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1] == null ? 'null' : r[1]) + '</dd>'; }).join('') + '</dl>' +
-      '</div>';
+    var brand = o.brandLabel || (o.brandId != null ? brandName(o.brandId) : '');
+    var prods = Array.isArray(o.products) ? o.products : [];
+    var byId = {};
+    prods.forEach(function (p) { byId[String(p.product_id)] = p; });
+    var t = o.target || {};
+    var names = { category_page: 'Brand menu', menu_category: 'Menu, at a category', menu_product: 'Menu, at a product', dynamic_category: 'Dynamic category' };
+    var html = '<div class="scr-crumb">' + esc(o.crumb || '') + '</div>' +
+      '<div style="display:flex;align-items:flex-start"><div style="flex:1"><div class="scr-title">' + esc(brand || o.label) + '</div>' +
+      '<div class="scr-sub"><span class="chip screen">' + esc(o.screen) + '</span> ' + esc(names[o.screen] || '') +
+      (o.subtext ? ' · “' + esc(o.subtext) + '”' : '') + '</div></div>' + (o.flag ? flagBtn(o.flag) : '') + '</div>';
+    if (o.screen === 'category_page') {
+      html += '<div class="scr-note">The app opens <b>' + esc(brand) + '</b>’s full menu here. The menu is not part of the search response, so it is not drawn.</div>';
+    } else if (o.screen === 'menu_product') {
+      var p = byId[String(t.product_id)] || { product_id: t.product_id, label: 'product ' + t.product_id, category_id: t.category_id };
+      html += '<div class="scr-note">The app opens ' + esc(brand) + '’s menu scrolled to this product.</div>' +
+        '<div class="scr-cat">' + esc(p.category_label || ('category ' + (p.category_id || t.category_id))) + '</div>' + itemBtn(p, true);
+    } else if (o.screen === 'menu_category') {
+      var inCat = prods.filter(function (x) { return String(x.category_id) === String(t.category_id); });
+      var catLabel = inCat.length ? inCat[0].category_label : ('category ' + t.category_id);
+      html += '<div class="scr-note">The app opens ' + esc(brand) + '’s menu at this category. Shown: the matched items in it (' + inCat.length + ').</div>' +
+        '<div class="scr-cat">' + esc(catLabel) + '</div>' + inCat.map(function (x) { return itemBtn(x, false); }).join('');
+    } else if (o.screen === 'dynamic_category') {
+      var ids = Array.isArray(t.product_ids) ? t.product_ids : [];
+      html += '<div class="scr-cat">' + esc(t.title || 'Dynamic category') + '</div>' +
+        '<div class="scr-note">A temporary category with only the matched products (' + ids.length + '), across ' +
+        (function (n) { return n + (n === 1 ? ' category' : ' categories'); })(Object.keys(ids.reduce(function (m, id) { var x = byId[String(id)]; m[x ? x.category_id : id] = 1; return m; }, {})).length) + ' of the menu.</div>' +
+        ids.map(function (id) { return itemBtn(byId[String(id)] || { product_id: id, label: 'product ' + id }, false); }).join('');
+    } else {
+      html += '<div class="scr-note">' + esc(describeTarget(o.screen, t, o.brandId)) + '</div>';
+    }
+    els.body.innerHTML = '<div class="scr">' + html + '</div>';
+    state.screen = o;
+    // Tapping an item in a category or dynamic category opens it like the app would.
+    [].forEach.call(els.body.querySelectorAll('.scr-item[data-pid]'), function (btn) {
+      btn.addEventListener('click', function () {
+        if (o.screen === 'menu_product') return;
+        var pid = btn.getAttribute('data-pid'), item = byId[pid] || {};
+        var prev = o;
+        state.navStack.push(function () { openScreen(prev); });
+        openScreen({ screen: 'menu_product', target: { product_id: pid, category_id: item.category_id }, brandId: o.brandId,
+                     brandLabel: brand, products: prods, crumb: (o.crumb || '') + ' › ' + (item.label || pid) });
+      });
+    });
   }
+  function itemBtn(p, hl) {
+    return '<button type="button" class="scr-item' + (hl ? ' hl' : '') + '" data-pid="' + esc(p.product_id) + '">' + esc(p.label) +
+      '<div class="ids">product ' + esc(p.product_id) + (p.category_label ? ' · ' + esc(p.category_label) : '') + '</div></button>';
+  }
+
+  // ------------------------------------------------------------------ decision tree panel
+  function treeSvg(which) { return els.treeBox.querySelector('svg[data-tree="' + which + '"]'); }
+  function treeClear() {
+    ['s', 'q'].forEach(function (w) {
+      var svg = treeSvg(w); if (!svg) return;
+      svg.classList.remove('lit');
+      [].forEach.call(svg.querySelectorAll('.hit'), function (e) { e.classList.remove('hit'); });
+    });
+  }
+  // Lights up `path` (node ids from the API's debug output) and spells it out.
+  function treeLight(which, path, what) {
+    var svg = treeSvg(which); if (!svg || !path || !path.length) return;
+    treeClear(); svg.classList.add('lit');
+    var words = [];
+    path.forEach(function (n, i) {
+      var g = svg.querySelector('[data-n="' + n + '"]');
+      if (g) {
+        g.classList.add('hit');
+        var badge = g.querySelector('.bt');
+        var first = g.querySelector('text:not(.bt)');
+        words.push(n === 'h_tap' ? 'tap' : badge ? badge.textContent : (first ? first.textContent : n));
+      }
+      if (i) { var e = svg.querySelector('[data-e="' + path[i - 1] + '>' + n + '"]'); if (e) e.classList.add('hit'); }
+    });
+    els.treePath.innerHTML = '<b>' + esc(what) + '</b>: ' + esc(words.join(' › '));
+    var last = svg.querySelector('[data-n="' + path[path.length - 1] + '"]');
+    if (last) {
+      var box = els.treeBox, r = last.getBoundingClientRect(), br = box.getBoundingClientRect();
+      box.scrollTop += (r.top - br.top) - box.clientHeight / 2;
+    }
+  }
+  function pickBtn(text, onClick) {
+    var b = document.createElement('button'); b.type = 'button'; b.textContent = text; b.setAttribute('aria-pressed', 'false');
+    b.addEventListener('click', function () {
+      [].forEach.call(els.treePick.querySelectorAll('button'), function (x) { x.setAttribute('aria-pressed', 'false'); });
+      b.setAttribute('aria-pressed', 'true'); onClick();
+    });
+    return b;
+  }
+  function pickGroup(text) { var g = document.createElement('span'); g.className = 'grp'; g.textContent = text; return g; }
+  function treePickSuggest() {
+    els.treePick.textContent = ''; treeClear();
+    var dbg = state.suggestDebug; if (!dbg) return;
+    els.treeCtx.textContent = '/suggest';
+    var shown = Array.isArray(dbg.suggestions) ? dbg.suggestions : [];
+    if (shown.length) els.treePick.appendChild(pickGroup('Shown'));
+    shown.forEach(function (x, i) {
+      els.treePick.appendChild(pickBtn((i + 1) + '. ' + x.label, function () { treeLight('s', x.path, '“' + x.label + '” (' + x.kind + ')'); }));
+    });
+    var groups = {};
+    (Array.isArray(dbg.dropped) ? dbg.dropped : []).forEach(function (x) {
+      if (!x.path) return; var k = x.reason || '?'; (groups[k] = groups[k] || []).push(x);
+    });
+    var keys = Object.keys(groups);
+    if (keys.length) els.treePick.appendChild(pickGroup('Dropped'));
+    keys.forEach(function (k) {
+      var xs = groups[k];
+      els.treePick.appendChild(pickBtn(k.replace(/_/g, ' ') + ' · ' + xs.length, function () {
+        treeLight('s', xs[0].path, 'Dropped (' + k.replace(/_/g, ' ') + '), e.g. ' + xs.slice(0, 3).map(function (y) { return y.label; }).join(', '));
+      }));
+    });
+  }
+  function treePickSearch(brands) {
+    els.treePick.textContent = ''; treeClear();
+    els.treeCtx.textContent = '/search';
+    if (brands.length) els.treePick.appendChild(pickGroup('Tiles'));
+    brands.forEach(function (b) {
+      if (b.path) els.treePick.appendChild(pickBtn(b.label, function () { treeLight('q', b.path, 'Tile “' + b.label + '”'); }));
+    });
+  }
+  // Clicking a box jumps to its line in the step guide.
+  els.treeBox.addEventListener('click', function (e) {
+    var g = e.target.closest && e.target.closest('.nd'); if (!g) return;
+    var row = document.getElementById('g-' + g.getAttribute('data-n')); if (!row) return;
+    var d = row.closest('details'); if (d) d.open = true;
+    row.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    row.classList.add('flash'); setTimeout(function () { row.classList.remove('flash'); }, 1400);
+  });
 
   // ------------------------------------------------------------------ search (restaurants / results)
   function runSearch(q, context, mode, fromSuggestion) {
@@ -714,9 +910,10 @@
       (d.total != null ? ' · total ' + esc(d.total) : '') + '</div>';
     if (noResult(d)) { els.body.innerHTML = head + '<div class="empty">No restaurants (meta.code ' + esc(d.meta && d.meta.code) + ').</div>'; return; }
     state.flagItems = []; state.lastBrands = brands;
+    treePickSearch(brands);
     els.body.innerHTML = head + brands.map(function (b, i) {
       var prods = Array.isArray(b.products) ? b.products : [];
-      return '<div class="tile"><div class="tile-head"><div class="main">' +
+      return '<div class="tile"><div class="tile-head" data-bi="' + i + '" title="Tap to open, as the app would"><div class="main">' +
         '<div class="tile-name">' + esc(b.label || brandName(b.brand_id)) + ' <span class="mono muted">#' + esc(b.brand_id) + '</span></div>' +
         '<div class="opens">' + esc(describeTarget(b.screen, b.target, b.brand_id)) + '</div>' +
         tilePhoto(b) +
@@ -728,6 +925,20 @@
           : '<div class="prod muted">No products listed</div>') +
         '</div>';
     }).join('');
+    // Tapping a tile opens its screen and lights up its branch of the search tree.
+    var crumb = 'Search › “' + q + '” › Restaurants';
+    [].forEach.call(els.body.querySelectorAll('.tile-head[data-bi]'), function (h) {
+      h.addEventListener('click', function (e) {
+        if (e.target.closest('.flag')) return;
+        var b = brands[Number(h.getAttribute('data-bi'))]; if (!b) return;
+        if (b.path) treeLight('q', b.path, 'Tile “' + b.label + '”');
+        state.navStack.push(function () { setView('restaurants'); renderRestaurants(q, context, d); });
+        openScreen({ screen: b.screen, target: b.target, brandId: b.brand_id, brandLabel: b.label,
+                     products: Array.isArray(b.matched_products) ? b.matched_products : (b.products || []),
+                     crumb: crumb + ' › ' + b.label,
+                     flag: { type: 'restaurant', brand_id: b.brand_id, label: b.label, screen: b.screen, target: b.target } });
+      });
+    });
   }
   // Which product the tile photo comes from (debug field image_product): best match, bestsellers first.
   function tilePhoto(b) {
@@ -1034,9 +1245,9 @@
     if (e.key === 'ArrowDown') { e.preventDefault(); moveActive(1); }
     else if (e.key === 'ArrowUp') { e.preventDefault(); moveActive(-1); }
     else if (e.key === 'Enter') {
+      // Product decision (15 Dec): enter does nothing; the user taps a suggestion.
       e.preventDefault();
-      if (state.view === 'search' && state.activeIdx >= 0 && state.suggestions[state.activeIdx]) selectSuggestion(state.suggestions[state.activeIdx]);
-      else runSearch(els.q.value, null, 'results');
+      setStatus('Enter does nothing (no free-text search): tap a suggestion.');
     } else if (e.key === 'Escape') {
       state.activeIdx = -1; moveActive(0);
     }
@@ -1077,6 +1288,7 @@
     }
   });
   els.back.addEventListener('click', function () {
+    if (state.navStack.length) { state.navStack.pop()(); return; }
     state.searchSeq++;
     setCorrected(null);
     setView('search');
@@ -1099,8 +1311,7 @@
     b.className = 'chip'; b.type = 'button'; b.textContent = q;
     b.addEventListener('click', function (e) {
       els.q.value = q;
-      if (e.shiftKey) runSearch(q, null, 'results');
-      else { setView('search'); debouncedSuggest.cancel(); runSuggest(q); els.q.focus(); }
+      setView('search'); state.navStack = []; debouncedSuggest.cancel(); runSuggest(q); els.q.focus();
     });
     els.quick.appendChild(b);
   });
@@ -1109,12 +1320,13 @@
   renderSearchHome();
   var ready = loadOutlets();
   loadFlags();
-  // Test hook: ?autorun=<query>[&mode=suggest|results|restaurants&context=dish] runs a call once outlets load.
+  // Test hook: ?autorun=<query>[&view=suggest|restaurants&context=dish] runs a call once outlets load
+  // (`view`, not `mode`: ?mode= already chooses local or lambda).
   try {
     var sp = new URLSearchParams(window.location.search), auto = sp.get('autorun');
     if (auto) ready.then(function () {
       els.q.value = auto;
-      var mode = sp.get('mode') || 'suggest';
+      var mode = sp.get('view') || 'suggest';
       if (mode === 'suggest') runSuggest(auto); else runSearch(auto, sp.get('context'), mode);
     });
   } catch (e) { /* URLSearchParams unavailable */ }
