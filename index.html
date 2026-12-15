@@ -48,6 +48,7 @@
   }
   header.top h1 { font-size: 16px; margin: 0 8px 4px 0; white-space: nowrap; }
   .field { display: flex; flex-direction: column; gap: 3px; }
+  #outletFind { width: 190px; }
   .field > span { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .03em; }
   .field select, .field input {
     padding: 6px 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--panel-2); min-width: 0;
@@ -287,6 +288,9 @@
 
 <header class="top">
   <h1>Search v2 Tester</h1>
+  <label class="field"><span>Find outlet</span>
+    <input id="outletFind" type="search" placeholder="Outlet id or brand name" autocomplete="off" spellcheck="false">
+  </label>
   <label class="field"><span>Outlet</span>
     <select id="outletSel"><option>Loading…</option></select>
   </label>
@@ -378,7 +382,7 @@
 
   var $ = function (id) { return document.getElementById(id); };
   var els = {
-    outletSel: $('outletSel'), serviceSel: $('serviceSel'),
+    outletSel: $('outletSel'), outletFind: $('outletFind'), serviceSel: $('serviceSel'),
     brandsList: $('brandsList'), brandsSummary: $('brandsSummary'),
     q: $('q'), back: $('backBtn'), corrected: $('corrected'), status: $('statusLine'), body: $('body'),
     quick: $('quick'), lastCall: $('lastCall'), lastBadges: $('lastBadges'),
@@ -521,13 +525,35 @@
         return;
       }
       state.outlets = r.data;
-      els.outletSel.innerHTML = r.data.map(function (o, i) {
-        var n = (o.brands || []).length;
-        return '<option value="' + i + '">Outlet ' + esc(o.outlet_id) + ' · ' + n + ' brand' + (n === 1 ? '' : 's') + '</option>';
-      }).join('') || '<option>(no outlets)</option>';
       setOutlet(r.data[0] || null);
+      renderOutletOptions();
       if (state.view === 'search') renderSearchHome();
     });
+  }
+  // Outlet list, narrowed by the "Find outlet" box: matches the outlet id, or a brand id or name at it.
+  // Option values stay indexes into state.outlets. If the current outlet is filtered out, the first
+  // match is selected (and the page refreshed as on a manual change).
+  function renderOutletOptions() {
+    var f = (els.outletFind.value || '').trim().toLowerCase();
+    var matches = [];
+    state.outlets.forEach(function (o, i) {
+      var hit = !f || String(o.outlet_id).toLowerCase().indexOf(f) >= 0 || (o.brands || []).some(function (b) {
+        return String(b.brand_id).toLowerCase() === f || String(b.label || '').toLowerCase().indexOf(f) >= 0;
+      });
+      if (hit) matches.push(i);
+    });
+    if (!matches.length) {
+      els.outletSel.innerHTML = '<option disabled selected>(no outlet matches “' + esc(f) + '”)</option>';
+      return;
+    }
+    els.outletSel.innerHTML = matches.map(function (i) {
+      var o = state.outlets[i], n = (o.brands || []).length;
+      return '<option value="' + i + '">Outlet ' + esc(o.outlet_id) + ' · ' + n + ' brand' + (n === 1 ? '' : 's') + '</option>';
+    }).join('');
+    var cur = state.outlets.indexOf(state.outlet);
+    if (matches.indexOf(cur) >= 0) { els.outletSel.value = String(cur); return; }
+    els.outletSel.value = String(matches[0]);
+    onOutletChange();
   }
   function setOutlet(o) {
     state.outlet = o;
@@ -1342,12 +1368,14 @@
     els.q.focus();
     if (els.q.value.trim()) runSuggest(els.q.value); else renderSearchHome();
   });
-  els.outletSel.addEventListener('change', function () {
+  els.outletFind.addEventListener('input', renderOutletOptions);
+  els.outletSel.addEventListener('change', onOutletChange);
+  function onOutletChange() {
     var o = state.outlets[Number(els.outletSel.value)];
     setOutlet(o || null);
     if (state.view === 'search' && els.q.value.trim()) runSuggest(els.q.value);
     else if (state.view === 'search') renderSearchHome();
-  });
+  }
   els.serviceSel.addEventListener('change', function () {
     if (state.view === 'search' && els.q.value.trim()) runSuggest(els.q.value);
     else if (state.view === 'search') renderSearchHome();
