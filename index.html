@@ -66,7 +66,6 @@
   .brands-list label.chip { cursor: pointer; gap: 4px; }
   .brands-list label.chip input { margin: 0; }
   .brands-list label.chip.off { opacity: .55; text-decoration: line-through; }
-  .ph-line { font-size: 11px; color: var(--muted); padding: 4px 2px 0; min-height: 15px; }
   .scr-item.more { display: none; }
   .scr.showall .scr-item.more { display: block; }
   .more-btn { margin: 8px 0; }
@@ -308,16 +307,6 @@
       <option value="DIN101">DIN101 (Dine-in)</option>
     </select>
   </label>
-  <label class="field"><span>Time (placeholders)</span>
-    <select id="timeSel">
-      <option value="">Now</option>
-      <option value="08:00">08:00 breakfast</option>
-      <option value="12:30">12:30 lunch</option>
-      <option value="17:00">17:00 snacks</option>
-      <option value="20:00">20:00 dinner</option>
-      <option value="01:00">01:00 late night</option>
-    </select>
-  </label>
   <button class="btn" id="reloadOutlets" title="Reload outlets">Reload outlets</button>
 </header>
 <div class="brands-box">
@@ -334,7 +323,6 @@
         <button class="back" id="backBtn" hidden title="Back to search">&larr;</button>
         <input class="search-input" id="q" type="search" placeholder="Search for dishes, cuisines, restaurants" autocomplete="off" spellcheck="false">
       </div>
-      <div class="ph-line" id="phLine"></div>
       <div class="corrected" id="corrected" hidden></div>
     </div>
     <div class="status-line" id="statusLine"></div>
@@ -396,14 +384,13 @@
     flagItems: [],         // payloads behind the ⚑ buttons currently on screen
     suggestDebug: null,    // debug block of the last /suggest (paths, screen products)
     navStack: [],          // render functions of the screens behind the current one (Back)
-    inactive: {},          // brand_id -> true: left out of brand_outlet_map (closed / not delivering)
-    ph: { terms: [], i: 0, timer: null }   // rotating search-box placeholders
+    inactive: {}           // brand_id -> true: left out of brand_outlet_map (closed / not delivering)
   };
 
   var $ = function (id) { return document.getElementById(id); };
   var els = {
     outletSel: $('outletSel'), outletFind: $('outletFind'), serviceSel: $('serviceSel'),
-    brandsList: $('brandsList'), brandsSummary: $('brandsSummary'), timeSel: $('timeSel'), phLine: $('phLine'),
+    brandsList: $('brandsList'), brandsSummary: $('brandsSummary'),
     q: $('q'), back: $('backBtn'), corrected: $('corrected'), status: $('statusLine'), body: $('body'),
     quick: $('quick'), lastCall: $('lastCall'), lastBadges: $('lastBadges'),
     debugBody: $('debugBody'), debugCtx: $('debugCtx'),
@@ -597,34 +584,6 @@
       return '<label class="chip' + (on ? '' : ' off') + '" title="brand_id ' + esc(id) + '"><input type="checkbox" data-bid="' + esc(id) + '"' +
         (on ? ' checked' : '') + '><span class="mono">' + esc(id) + '</span> ' + esc(b.label) + '</label>';
     }).join('');
-  }
-
-  // ------------------------------------------------------------------ placeholders
-  // Rotating search-box text: /placeholders gives the current slot's terms that have results here.
-  var PH_FALLBACK = ['Pizza', 'Biryani', 'Roll'];
-  function showPlaceholder() {
-    var t = state.ph.terms;
-    els.q.placeholder = t.length ? 'Search for “' + t[state.ph.i % t.length] + '”' : 'Search for dishes, cuisines, restaurants';
-    state.ph.i++;
-  }
-  function loadPlaceholders() {
-    if (!state.outlet) return;
-    var p = commonParams({ at: els.timeSel.value });
-    callApi(apiPath('/placeholders'), p).then(function (r) {
-      var d = r.data || {}, every = 3, note;
-      if (r.error || !Array.isArray(d.terms)) {
-        state.ph.terms = PH_FALLBACK;
-        note = 'Placeholders: /placeholders unavailable (' + (r.status || 'no response') + '), showing fixed terms: ' + PH_FALLBACK.join(', ');
-      } else {
-        state.ph.terms = d.terms; every = d.rotate_every_seconds || 3;
-        var dropped = d.debug && d.debug.dropped && d.debug.dropped.length ? ' · not sold here: ' + d.debug.dropped.join(', ') : '';
-        note = 'Placeholders · slot ' + d.slot + (d.debug ? ' (' + d.debug.minute + ')' : '') + ': ' + (d.terms.join(', ') || 'none') + dropped;
-      }
-      els.phLine.textContent = note;
-      if (state.ph.timer) clearInterval(state.ph.timer);
-      state.ph.i = 0; showPlaceholder();
-      state.ph.timer = setInterval(showPlaceholder, every * 1000);
-    });
   }
 
   // ------------------------------------------------------------------ describing targets
@@ -1447,19 +1406,15 @@
     var cb = e.target.closest('input[data-bid]'); if (!cb) return;
     if (cb.checked) delete state.inactive[cb.getAttribute('data-bid')]; else state.inactive[cb.getAttribute('data-bid')] = true;
     renderBrands();
-    loadPlaceholders();
     if (state.view === 'search' && els.q.value.trim()) runSuggest(els.q.value);
   });
-  els.timeSel.addEventListener('change', loadPlaceholders);
   function onOutletChange() {
     var o = state.outlets[Number(els.outletSel.value)];
     setOutlet(o || null);
-    loadPlaceholders();
     if (state.view === 'search' && els.q.value.trim()) runSuggest(els.q.value);
     else if (state.view === 'search') renderSearchHome();
   }
   els.serviceSel.addEventListener('change', function () {
-    loadPlaceholders();
     if (state.view === 'search' && els.q.value.trim()) runSuggest(els.q.value);
     else if (state.view === 'search') renderSearchHome();
   });
@@ -1476,7 +1431,7 @@
 
   // ------------------------------------------------------------------ init
   renderSearchHome();
-  var ready = loadOutlets().then(function () { loadPlaceholders(); });
+  var ready = loadOutlets();
   loadFlags();
   // Test hook: ?autorun=<query>[&view=suggest|restaurants&context=dish] runs a call once outlets load
   // (`view`, not `mode`: ?mode= already chooses local or lambda).
